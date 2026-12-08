@@ -109,6 +109,7 @@ async function handleRegister() {
     });
 
     if (turnstileError || !turnstileData?.success) {
+        if (window.turnstile) window.turnstile.reset();
         return setError('Security check failed. Please try again.');
     }
 
@@ -185,6 +186,7 @@ async function handleLogin() {
     });
 
     if (turnstileError || !turnstileData?.success) {
+        if (window.turnstile) window.turnstile.reset();
         return setError('Security check failed. Please try again.');
     }
 
@@ -201,6 +203,7 @@ async function handleLogin() {
             .maybeSingle();
 
         if (error || !admin) {
+            if (window.turnstile) window.turnstile.reset();
             return setError('Invalid admin credentials.');
         }
 
@@ -223,10 +226,12 @@ async function handleLogin() {
         .maybeSingle();
 
     if (error || !user) {
+        if (window.turnstile) window.turnstile.reset();
         return setError('Invalid email, password, or role.');
     }
 
     if (user.is_verified === false) {
+        if (window.turnstile) window.turnstile.reset();
         return setError('Please verify your email address before logging in. Check your inbox.');
     }
 

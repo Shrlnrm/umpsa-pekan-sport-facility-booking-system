@@ -3,16 +3,16 @@
 const NEON_DATA_API_URL = '__NEON_DATA_API_URL__'.replace(/\/+$/, '');
 const RAW_NEON_AUTH_URL = '__NEON_AUTH_URL__';
 const NEON_AUTH_URL = (
-    !RAW_NEON_AUTH_URL || RAW_NEON_AUTH_URL === '__NEON_AUTH_URL__'
-        ? NEON_DATA_API_URL.replace('.apirest.', '.neonauth.').replace(/\/rest\/v1\/?$/, '/auth')
-        : RAW_NEON_AUTH_URL
+    RAW_NEON_AUTH_URL.startsWith('http')
+        ? RAW_NEON_AUTH_URL
+        : NEON_DATA_API_URL.replace('.apirest.', '.neonauth.').replace(/\/rest\/v1\/?$/, '/auth')
 ).replace(/\/+$/, '');
 
 const RAW_API_BASE_URL = '__API_BASE_URL__';
 const API_BASE_URL = (
-    !RAW_API_BASE_URL || RAW_API_BASE_URL === '__API_BASE_URL__'
-        ? window.location.origin
-        : RAW_API_BASE_URL
+    RAW_API_BASE_URL.startsWith('http')
+        ? RAW_API_BASE_URL
+        : window.location.origin
 ).replace(/\/+$/, '');
 
 let cachedAnonToken = null;
