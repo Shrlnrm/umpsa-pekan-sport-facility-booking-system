@@ -32,7 +32,13 @@ A web app for booking sport facilities at Universiti Malaysia Pahang Al-Sultan A
 | **Student / Staff** | Sign up with an `@adab.umpsa.edu.my` (student) or `@umpsa.edu.my` (staff) email | Book facilities, check bookings, report issues, read announcements |
 | **Admin** | Added directly in the database | Manage facilities, closures, bookings, announcements, reports, and PDF exports |
 
-> Only UMPSA students and staff are allowed to use the facilities.
+## Project Scope and Official UMPSA Rules
+
+- **Free internal bookings only:** This project only covers free bookings for UMPSA Pekan students and staff across the 7 selected open courts above (7:00 AM to 7:00 PM slots).
+- **External / public users:** In real life, outsiders are not completely banned from UMPSA sport facilities, but external users and agencies must submit a separate formal application and pay rental fees through [UMPSA Pusat Sukan dan Kebudayaan (sukan.umpsa.edu.my)](https://sukan.umpsa.edu.my/). Paid external rentals are outside the scope of this project.
+- **Excluded facilities:** Facilities with separate operating hours or rules, such as the campus gymnasium, are intentionally excluded from this project.
+- **Facility care and rules:** Under UMPSA Sports Centre guidelines, users must wear proper sports attire, keep venues clean, follow campus non-smoking rules, and are responsible for repair costs if any facility or equipment is damaged.
+- **Official UMPSA Sports Centre Contact:** `+609-431 5029` / `+609-431 6738` (Pekan Campus), `sportscentre@umpsa.edu.my`, or the [Official Contact Directory](https://sukan.umpsa.edu.my/index.php/more/contact) on [sukan.umpsa.edu.my](https://sukan.umpsa.edu.my/) (main university site: [umpsa.edu.my](https://umpsa.edu.my/en)).
 
 ## How to Sign Up
 
@@ -44,21 +50,11 @@ A web app for booking sport facilities at Universiti Malaysia Pahang Al-Sultan A
 
 If you forget your password, click **Forgot Password?** on the Login page to get a reset link by email.
 
-## Running Locally
+## Live Site
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system.git
-   cd umpsa-pekan-sport-facility-booking-system
-   ```
+You can access the web app directly through GitHub Pages:
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Open the site with a local static server (for example, VS Code Live Server, `python -m http.server 8080`, or `npx serve .`).
-   - On GitHub Pages, `.github/workflows/deploy.yml` automatically injects `NEON_DATA_API_URL` and `API_BASE_URL` into `js/supabaseClient.js` during deploy.
+https://shrlnrm.github.io/umpsa-pekan-sport-facility-booking-system/
 
 ## Tech Stack
 
