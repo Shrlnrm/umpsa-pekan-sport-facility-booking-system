@@ -41,17 +41,18 @@ A web-based sport facility booking system for Universiti Malaysia Pahang Al-Sult
    - **Full Name**
    - **UMPSA Email** (must be an official UMPSA email address)
    - **Password** (minimum 6 characters)
-4. Click **Register** you will be redirected to the Login page.
-5. Log in with your email and password to access the User Dashboard.
+4. Click **Register** — you will be redirected to the **Verify Email** page.
+5. Check your UMPSA email inbox for a verification link and click it to confirm your account.
+6. Once verified, log in with your email and password to access the User Dashboard.
 
-> To reset your password, click **Forgot Password?** on the Login page and follow the email link.
+> To reset your password, click **Forgot Password?** on the Login page and follow the secure link sent to your email.
 
 ## Setup
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/Shrlnrm/UMPSA-Pekan-Sport-Facility-Booking-System.git
-   cd UMPSA-Pekan-Sport-Facility-Booking-System
+   git clone https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system.git
+   cd umpsa-pekan-sport-facility-booking-system
    ```
 
 2. **Install dependencies**:

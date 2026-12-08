@@ -11,3 +11,5 @@ _agent/
 _agents/
 tmp/
 *.log
+.neon
+.vercel
