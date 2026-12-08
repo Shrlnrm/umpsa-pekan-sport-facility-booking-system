@@ -1,4 +1,4 @@
-const CACHE_NAME = 'umpsa-sport-v7';
+const CACHE_NAME = 'umpsa-sport-v8';
 
 // Core assets to cache on install (app shell)
 const STATIC_ASSETS = [
@@ -41,7 +41,7 @@ self.addEventListener('fetch', event => {
   // Network-first strategy for HTML pages and JS scripts (prevents stale API config cache)
   if (request.headers.get('accept')?.includes('text/html') || url.pathname.endsWith('.js')) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
