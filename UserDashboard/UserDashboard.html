@@ -19,6 +19,8 @@
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="../js/supabaseClient.js?v=2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -32,6 +34,32 @@
         }
     </script>
     <style>
+        .flatpickr-calendar {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+            font-family: 'Inter', sans-serif;
+        }
+        .flatpickr-calendar .flatpickr-days,
+        .flatpickr-calendar .dayContainer,
+        .flatpickr-calendar .flatpickr-rContainer,
+        .flatpickr-calendar .flatpickr-weekdays {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+        .flatpickr-calendar .flatpickr-day {
+            max-width: none !important;
+            flex-basis: 14.2857% !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover {
+            background: #183e87 !important;
+            border-color: #183e87 !important;
+        }
+        .flatpickr-day.today {
+            border-color: #009ca6 !important;
+        }
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -433,11 +461,13 @@
                 <main class="flex-1 overflow-y-auto bg-gray-50 pb-16">
 
                     <div id="page-dashboard" class="p-3 sm:p-6">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Dashboard</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Dashboard</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
@@ -527,11 +557,13 @@
 
                     <!-- ===================== PAGE: SEARCH (Book a Facility) ===================== -->
                     <div id="page-search" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Search</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Search</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
@@ -586,11 +618,13 @@
 
                     <!-- ===================== PAGE: BOOKING FORM ===================== -->
                     <div id="page-booking-form" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Booking</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Booking</span>
+                            </div>
                         </div>
 
                         <!-- Main Booking Form Card -->
@@ -819,11 +853,13 @@
 
                     <!-- ===================== PAGE: BOOK NOW SUMMARY ===================== -->
                     <div id="page-book-now-summary" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Booking</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Booking</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
@@ -880,11 +916,13 @@
 
                     <!-- ===================== PAGE: CONFIRM BOOKING ===================== -->
                     <div id="page-confirm-booking" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Confirmation</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Confirmation</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-8">
@@ -925,11 +963,13 @@
 
                     <!-- ===================== PAGE: REPORT ===================== -->
                     <div id="page-report" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Report</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Report</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
@@ -943,8 +983,8 @@
                             </div>
 
                             <!-- Sub Tabs -->
-                            <div class="flex px-6 gap-8 border-b border-gray-100">
-                                <button class="sub-tab active py-3 text-sm font-medium text-gray-500 cursor-default">
+                            <div class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
+                                <button class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap cursor-default">
                                     Report Facility Issue
                                 </button>
                             </div>
@@ -1051,16 +1091,18 @@
 
                     <!-- ===================== PAGE: ANNOUNCEMENT ===================== -->
                     <div id="page-announcement" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Announcement</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Announcements</span>
+                            </div>
                         </div>
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
 
                             <!-- Announcement Main Tab -->
-                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden shadow-sm z-10">
+                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
                                     Announcements
@@ -1068,9 +1110,9 @@
                             </div>
 
                             <!-- Sub-tab Row (Teal Underline style) -->
-                            <div class="flex px-6 gap-8 border-b border-gray-100 z-10 bg-white shadow-sm relative">
+                            <div class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button
-                                    class="sub-tab active py-3 text-sm font-medium text-gray-500 cursor-default border-b-2 border-primary-teal">
+                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap cursor-default border-b-2 border-primary-teal">
                                     All Announcements
                                 </button>
                             </div>
@@ -1108,7 +1150,7 @@
     </div>
 
     <!-- View Reason Modal -->
-    <div id="view-reason-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+    <div id="view-reason-modal" class="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-lg w-[400px] overflow-hidden flex flex-col">
             <div class="p-6">
                 <div class="flex items-center gap-3 text-yellow-500 mb-4">
@@ -1292,6 +1334,10 @@
                     document.querySelectorAll('#page-booking-form input[type="date"]').forEach(input => {
                         input.value = today;
                         input.min = today;
+                        if (input._flatpickr) {
+                            input._flatpickr.set('minDate', today);
+                            input._flatpickr.setDate(today, false);
+                        }
                     });
 
                     // Set max participants placeholder
@@ -1760,7 +1806,7 @@
             const paginatedList = groupedList.slice(startIndex, startIndex + BOOKINGS_PER_PAGE);
 
             paginatedList.forEach((g, index) => {
-                const bookingDate = new Date(g.created_at).toLocaleDateString();
+                const bookingDate = formatDisplayDate(g.created_at);
                 // Format event date
                 g.dateRange.sort();
                 const eventDateDisplay = g.dateRange.length > 1
@@ -2466,7 +2512,7 @@
 
         function proceedToConfirmation() {
             // Update Confirmation UI
-            const today = new Date().toLocaleDateString('en-GB');
+            const today = formatDisplayDate(new Date());
             document.getElementById('confirm-order-date').textContent = `Date: ${today}`;
 
             const tbody = document.getElementById('confirm-table-body');
@@ -2765,7 +2811,7 @@
             renderUserPaginationControls('user-report-pagination', currentReportPage, totalPages, 'changeReportPage');
 
             paginated.forEach(r => {
-                const reportDate = new Date(r.created_at).toLocaleDateString();
+                const reportDate = formatDisplayDate(r.created_at);
                 const facilityName = r.Facility ? r.Facility.name : 'Unknown';
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
 
@@ -3002,7 +3048,36 @@
             }
         }
 
+        // Unified display date formatter
+        function formatDisplayDate(value) {
+            if (!value) return '-';
+            const d = new Date(value);
+            if (isNaN(d.getTime())) return String(value);
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // Full-width Flatpickr datepickers
+        function initFullWidthDatepickers() {
+            if (typeof flatpickr === 'undefined') return;
+            document.querySelectorAll('input[type="date"]').forEach((input) => {
+                if (input._flatpickr) return;
+                flatpickr(input, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd M Y',
+                    allowInput: false,
+                    disableMobile: true,
+                    onOpen: (_selectedDates, _dateStr, instance) => {
+                        const targetEl = instance.altInput || instance.input;
+                        const w = targetEl.getBoundingClientRect().width;
+                        if (w > 240) instance.calendarContainer.style.width = `${Math.round(w)}px`;
+                    },
+                });
+            });
+        }
+
         // Init loads
+        initFullWidthDatepickers();
         fetchBookings();
         fetchFacilities();
         fetchMyReports(); // Load user reports
