@@ -20,6 +20,8 @@
     <script src="../js/supabaseClient.js?v=2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -33,6 +35,32 @@
         }
     </script>
     <style>
+        .flatpickr-calendar {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+            font-family: 'Inter', sans-serif;
+        }
+        .flatpickr-calendar .flatpickr-days,
+        .flatpickr-calendar .dayContainer,
+        .flatpickr-calendar .flatpickr-rContainer,
+        .flatpickr-calendar .flatpickr-weekdays {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+        .flatpickr-calendar .flatpickr-day {
+            max-width: none !important;
+            flex-basis: 14.2857% !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover {
+            background: #183e87 !important;
+            border-color: #183e87 !important;
+        }
+        .flatpickr-day.today {
+            border-color: #009ca6 !important;
+        }
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -313,7 +341,7 @@
                         onclick="showPage('manage-report', this)">
                         <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
-                        <span class="text-sm font-medium">Manage Report</span>
+                        <span class="text-sm font-medium">Manage Reports</span>
                         <span id="badge-reports"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
@@ -322,7 +350,7 @@
                         onclick="showPage('manage-announcement', this)">
                         <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="megaphone" class="w-4 h-4 flex-shrink-0"></i>
-                        <span class="text-sm font-medium">Manage Announcement</span>
+                        <span class="text-sm font-medium">Manage Announcements</span>
                     </a>
                 </nav>
 
@@ -365,11 +393,13 @@
 
                     <!-- ===================== PAGE: ADMIN DASHBOARD ===================== -->
                     <div id="page-admin-dashboard" class="p-3 sm:p-6">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Admin Dashboard</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Admin Dashboard</span>
+                            </div>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
@@ -381,9 +411,9 @@
                                 </button>
                             </div>
                             <!-- Sub Tab -->
-                            <div class="flex px-6 gap-8 border-b border-gray-100">
+                            <div class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button
-                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 cursor-default">
+                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap cursor-default">
                                     Dashboard Summary
                                 </button>
                             </div>
@@ -396,15 +426,15 @@
                                         <thead
                                             class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                             <tr>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Report ID</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Facility</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Issue</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Date</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Report ID</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Facility</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Issue</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Date</th>
                                             </tr>
                                         </thead>
                                         <tbody id="recent-reports-rows" class="divide-y divide-gray-50">
                                             <tr>
-                                                <td colspan="3"
+                                                <td colspan="4"
                                                     class="py-12 text-center text-sm text-gray-400 border-none">
                                                     Loading...</td>
                                             </tr>
@@ -412,20 +442,20 @@
                                     </table>
                                 </div>
                                 <div id="dashboard-reports-pagination"
-                                    class="flex items-center justify-end gap-2 mb-6 sm:mb-8 hidden"></div>
+                                    class="flex items-center justify-end gap-2 mt-2 hidden"></div>
 
                                 <!-- Recent Bookings -->
-                                <h3 class="text-sm font-semibold text-primary-blue mb-4">Recent Bookings</h3>
+                                <h3 class="text-sm font-semibold text-primary-blue mt-6 mb-4">Recent Bookings</h3>
                                 <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
                                     <table class="w-full text-xs sm:text-sm text-left">
                                         <thead
                                             class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                             <tr>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Invoice No</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">User Email</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Facility</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Date</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Status</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Invoice No</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">User Email</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Facility</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Date</th>
+                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody id="recent-bookings-rows" class="divide-y divide-gray-50">
@@ -445,21 +475,23 @@
 
                     <!-- ===================== PAGE: MANAGE BOOKINGS ===================== -->
                     <div id="page-manage-bookings" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Manage Bookings</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Manage Bookings</span>
+                            </div>
                         </div>
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
-                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden shadow-sm z-10">
+                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
                                     Manage Bookings
                                 </button>
                             </div>
                             <div
-                                class="flex px-3 sm:px-6 gap-3 sm:gap-8 overflow-x-auto border-b border-gray-100 z-10 bg-white shadow-sm relative">
+                                class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button id="admin-subtab-all"
                                     class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminBookingsTab('all')">
@@ -537,7 +569,7 @@
 
                     <!-- ===================== PAGE: MANAGE FACILITIES ===================== -->
                     <div id="page-manage-facilities" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
@@ -551,26 +583,26 @@
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
-                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden shadow-sm z-10">
+                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
                                     Manage Facilities
                                 </button>
                             </div>
                             <div
-                                class="flex px-6 gap-8 border-b border-gray-100 z-10 bg-white shadow-sm relative overflow-x-auto">
+                                class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button id="admin-subtab-all-facilities"
-                                    class="sub-tab active py-3 text-sm font-medium text-gray-500 whitespace-nowrap"
+                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminFacilitiesTab('all')">
                                     All Facilities
                                 </button>
                                 <button id="admin-subtab-available-fac"
-                                    class="sub-tab py-3 text-sm font-medium text-gray-500 whitespace-nowrap"
+                                    class="sub-tab py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminFacilitiesTab('Available')">
                                     Available
                                 </button>
                                 <button id="admin-subtab-maintenance-fac"
-                                    class="sub-tab py-3 text-sm font-medium text-gray-500 whitespace-nowrap"
+                                    class="sub-tab py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminFacilitiesTab('In Maintenance')">
                                     In Maintenance
                                 </button>
@@ -603,34 +635,36 @@
 
                     <!-- ===================== PAGE: MANAGE REPORT ===================== -->
                     <div id="page-manage-report" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-5">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                            <span class="cursor-default">Home</span>
-                            <span>/</span>
-                            <span class="text-primary-blue font-medium">Manage Report</span>
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                                <span class="cursor-default">Home</span>
+                                <span>/</span>
+                                <span class="text-primary-blue font-medium">Manage Reports</span>
+                            </div>
                         </div>
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
-                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden shadow-sm z-10">
+                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
-                                    Manage Report
+                                    Manage Reports
                                 </button>
                             </div>
-                            <div class="flex px-6 gap-8 border-b border-gray-100 z-10 bg-white shadow-sm relative">
+                            <div class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button id="admin-subtab-pending-rep"
-                                    class="sub-tab active py-3 text-sm font-medium text-gray-500 flex items-center gap-1.5"
+                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap flex items-center gap-1.5"
                                     onclick="setAdminReportsTab('Pending')">
                                     Pending Reports
                                     <span id="badge-tab-pending-rep"
                                         class="hidden min-w-[16px] h-[16px] bg-red-500 text-white text-[9px] font-bold rounded-full inline-flex items-center justify-center px-1 leading-none"></span>
                                 </button>
                                 <button id="admin-subtab-resolved-rep"
-                                    class="sub-tab py-3 text-sm font-medium text-gray-500"
+                                    class="sub-tab py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminReportsTab('Resolved')">
                                     Resolved Reports
                                 </button>
                                 <button id="admin-subtab-generate-fac-rep"
-                                    class="sub-tab py-3 text-sm font-medium text-gray-500 whitespace-nowrap"
+                                    class="sub-tab py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminReportsTab('Generate')">
                                     Facility Report
                                 </button>
@@ -1221,12 +1255,12 @@
 
                     <!-- ===================== PAGE: MANAGE ANNOUNCEMENT ===================== -->
                     <div id="page-manage-announcement" class="p-3 sm:p-6 hidden">
-                        <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
-                                <span class="text-primary-blue font-medium">Manage Announcement</span>
+                                <span class="text-primary-blue font-medium">Manage Announcements</span>
                             </div>
                             <button onclick="adminAddAnnouncement()"
                                 class="bg-primary-blue hover:bg-blue-900 text-white px-3 sm:px-4 py-2 rounded-md font-medium text-xs transition-colors shadow-sm whitespace-nowrap">
@@ -1235,15 +1269,15 @@
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
-                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden shadow-sm z-10">
+                            <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
-                                    Manage Announcement
+                                    Manage Announcements
                                 </button>
                             </div>
-                            <div class="flex px-6 gap-8 border-b border-gray-100 z-10 bg-white shadow-sm relative">
+                            <div class="flex px-3 sm:px-6 gap-4 sm:gap-8 overflow-x-auto border-b border-gray-100 bg-white">
                                 <button id="admin-subtab-all-announcements"
-                                    class="sub-tab active py-3 text-sm font-medium text-gray-500 cursor-default">
+                                    class="sub-tab active py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap cursor-default">
                                     All Announcements
                                 </button>
                             </div>
@@ -1886,7 +1920,7 @@
             paginated.forEach(r => {
                 const reportIdFmt = 'REP-' + r.report_id.toString().padStart(3, '0');
                 const facilityName = r.Facility ? r.Facility.name : 'Unknown';
-                const reportDate = new Date(r.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                const reportDate = formatDisplayDate(r.created_at);
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
@@ -1963,7 +1997,7 @@
             paginated.forEach(b => {
                 const userEmail = b.User ? b.User.email : 'Unknown';
                 const facilityName = b.Facility ? b.Facility.name : 'Unknown';
-                const bookingDate = new Date(b.date).toLocaleDateString();
+                const bookingDate = formatDisplayDate(b.date);
                 let statusHtml = '';
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
 
@@ -2190,7 +2224,7 @@
                 }
 
                 const bookingDateDisplay = g.created_at
-                    ? new Date(g.created_at).toLocaleDateString('en-CA')
+                    ? formatDisplayDate(g.created_at)
                     : '-';
 
                 const tr = document.createElement('tr');
@@ -3238,7 +3272,7 @@
 
             paginatedReports.forEach(r => {
                 const facilityName = r.Facility ? r.Facility.name : 'Unknown';
-                const reportDate = new Date(r.created_at).toLocaleDateString();
+                const reportDate = formatDisplayDate(r.created_at);
 
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
                 let statusHtml = '';
@@ -3390,6 +3424,7 @@
             const el = document.getElementById(filterId);
             if (el) {
                 el.value = '';
+                if (el._flatpickr) el._flatpickr.clear(false);
                 if (filterId === 'report-facility-type') onFacilityTypeFilterChange();
             }
             updateGenerateButtonState();
@@ -3470,7 +3505,7 @@
                 activeFiltersContainer.appendChild(chip);
             };
             const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            if (specificDate) addChip(`Date: ${new Date(specificDate).toLocaleDateString()}`, 'report-specific-date');
+            if (specificDate) addChip(`Date: ${formatDisplayDate(specificDate)}`, 'report-specific-date');
             else { if (month) addChip(`Month: ${monthNames[parseInt(month) - 1]}`, 'report-month'); if (year) addChip(`Year: ${year}`, 'report-year'); }
             if (userEmail) addChip(`User: ${userEmail}`, 'report-user-email');
             if (facilityType) addChip(`Type: ${facilityType}`, 'report-facility-type');
@@ -3706,7 +3741,7 @@
                     chip.innerHTML = `<span>${label}</span><button onclick="clearIssueReportFilter('${id}')" class="hover:bg-blue-100 rounded-full p-0.5 transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>`;
                     issueChipsContainer.appendChild(chip);
                 };
-                if (specificDate) addIssueChip(`Date: ${new Date(specificDate).toLocaleDateString()}`, 'issue-report-date');
+                if (specificDate) addIssueChip(`Date: ${formatDisplayDate(specificDate)}`, 'issue-report-date');
                 else {
                     if (month) addIssueChip(`Month: ${monthNames[parseInt(month) - 1]}`, 'issue-report-month');
                     if (year) addIssueChip(`Year: ${year}`, 'issue-report-year');
@@ -3717,7 +3752,7 @@
 
                 // Build chart title
                 const parts = [];
-                if (specificDate) { parts.push(new Date(specificDate).toLocaleDateString()); }
+                if (specificDate) { parts.push(formatDisplayDate(specificDate)); }
                 else {
                     if (month) parts.push(monthNames[parseInt(month) - 1]);
                     if (year) parts.push(year);
@@ -3837,7 +3872,10 @@
 
         window.clearIssueReportFilter = function (filterId) {
             const el = document.getElementById(filterId);
-            if (el) el.value = '';
+            if (el) {
+                el.value = '';
+                if (el._flatpickr) el._flatpickr.clear(false);
+            }
             updateIssueButtonState();
             // Check if any filters remain
             const hasFilter = !!(
@@ -4220,7 +4258,36 @@
             closeConfirmModal();
         }
 
+        // ---- Unified Display Date Formatter ----
+        function formatDisplayDate(value) {
+            if (!value) return '-';
+            const d = new Date(value);
+            if (isNaN(d.getTime())) return String(value);
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // ---- Full-Width Flatpickr Datepickers ----
+        function initFullWidthDatepickers() {
+            if (typeof flatpickr === 'undefined') return;
+            document.querySelectorAll('input[type="date"]').forEach((input) => {
+                if (input._flatpickr) return;
+                flatpickr(input, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd M Y',
+                    allowInput: false,
+                    disableMobile: true,
+                    onOpen: (_selectedDates, _dateStr, instance) => {
+                        const targetEl = instance.altInput || instance.input;
+                        const w = targetEl.getBoundingClientRect().width;
+                        if (w > 240) instance.calendarContainer.style.width = `${Math.round(w)}px`;
+                    },
+                });
+            });
+        }
+
         // ---- Init ----
+        initFullWidthDatepickers();
         fetchRecentReports();
         fetchRecentBookings();
         prefetchAllBadgeData(); // Auto-load badge counts without requiring page navigation
