@@ -1,13 +1,13 @@
-const CACHE_NAME = 'umpsa-sport-v5';
+const CACHE_NAME = 'umpsa-sport-v7';
 
 // Core assets to cache on install (app shell)
 const STATIC_ASSETS = [
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/',
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/index.html',
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/manifest.json',
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/icons/icon-192x192.png',
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/icons/icon-512x512.png',
-  '/UMPSA-Pekan-Sport-Facility-Booking-System/LogInPage/LogInPage.html',
+  '/umpsa-pekan-sport-facility-booking-system/',
+  '/umpsa-pekan-sport-facility-booking-system/index.html',
+  '/umpsa-pekan-sport-facility-booking-system/manifest.json',
+  '/umpsa-pekan-sport-facility-booking-system/icons/icon-192x192.png',
+  '/umpsa-pekan-sport-facility-booking-system/icons/icon-512x512.png',
+  '/umpsa-pekan-sport-facility-booking-system/LogInPage/LogInPage.html',
 ];
 
 // Install: cache static shell
@@ -33,12 +33,13 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and cross-origin requests (e.g. Supabase API)
+  // Skip non-GET requests, API routes, and cross-origin requests (e.g. Neon API)
   if (request.method !== 'GET') return;
+  if (url.pathname.startsWith('/api/')) return;
   if (!url.origin.includes('github.io') && !url.origin.includes('localhost')) return;
 
-  // Network-first strategy for HTML pages
-  if (request.headers.get('accept')?.includes('text/html')) {
+  // Network-first strategy for HTML pages and JS scripts (prevents stale API config cache)
+  if (request.headers.get('accept')?.includes('text/html') || url.pathname.endsWith('.js')) {
     event.respondWith(
       fetch(request)
         .then(response => {
@@ -75,9 +76,9 @@ self.addEventListener('push', function(event) {
     const title = data.title || 'UMPSA Sports';
     const options = {
       body: data.body || 'You have a new notification.',
-      icon: '/UMPSA-Pekan-Sport-Facility-Booking-System/icons/icon-192x192.png',
-      badge: '/UMPSA-Pekan-Sport-Facility-Booking-System/icons/icon-192x192.png',
-      data: data.url || '/UMPSA-Pekan-Sport-Facility-Booking-System/index.html',
+      icon: '/umpsa-pekan-sport-facility-booking-system/icons/icon-192x192.png',
+      badge: '/umpsa-pekan-sport-facility-booking-system/icons/icon-192x192.png',
+      data: data.url || '/umpsa-pekan-sport-facility-booking-system/index.html',
       vibrate: [200, 100, 200]
     };
 

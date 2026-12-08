@@ -8,16 +8,20 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Shrlnrm/UMPSA-Pekan-Sport-Facility-Booking-System.git"
+    "url": "git+https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/Shrlnrm/UMPSA-Pekan-Sport-Facility-Booking-System/issues"
+    "url": "https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system/issues"
   },
-  "homepage": "https://github.com/Shrlnrm/UMPSA-Pekan-Sport-Facility-Booking-System#readme",
+  "homepage": "https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system#readme",
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "web-push": "^3.6.7"
+  },
   "devDependencies": {
     "supabase": "^2.78.1"
   }

@@ -17,8 +17,8 @@ jobs:
 
       - name: Validate secrets are set
         run: |
-          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
-            echo "ERROR: SUPABASE_URL or SUPABASE_ANON_KEY secret is not set!"
+          if [ -z "${{ secrets.NEON_DATA_API_URL }}" ] || [ -z "${{ secrets.API_BASE_URL }}" ]; then
+            echo "ERROR: NEON_DATA_API_URL or API_BASE_URL secret is not set!"
             echo "Go to Settings > Secrets and variables > Actions and add both secrets."
             exit 1
           fi
@@ -26,8 +26,8 @@ jobs:
 
       - name: Inject secrets into supabaseClient.js
         run: |
-          sed -i "s|__SUPABASE_URL__|${{ secrets.SUPABASE_URL }}|g" js/supabaseClient.js
-          sed -i "s|__SUPABASE_KEY__|${{ secrets.SUPABASE_ANON_KEY }}|g" js/supabaseClient.js
+          sed -i "s|__NEON_DATA_API_URL__|${{ secrets.NEON_DATA_API_URL }}|g" js/supabaseClient.js
+          sed -i "s|__API_BASE_URL__|${{ secrets.API_BASE_URL }}|g" js/supabaseClient.js
           echo "Secrets injected successfully."
 
       - name: Deploy to gh-pages branch
@@ -36,4 +36,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./
           publish_branch: gh-pages
-          exclude_assets: '.github'
+          exclude_assets: '.github,database,neon-functions,supabase'

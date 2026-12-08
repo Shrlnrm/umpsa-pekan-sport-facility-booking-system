@@ -10,7 +10,7 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-const VAPID_PUBLIC_KEY = 'BPepxP16n-6Xg-0QhlliK-100XpAHoWFvOhikUdJpzCExh4Eja0qfxtKWuXAewsKXfs40RNjAI6GWh9O80FX6Oc';
+const VAPID_PUBLIC_KEY = 'BEEA2jeLRxTeqYKm8n4Jms7mBKIXM7swa4AVhf4gkvDveELjZERevipvBZ02MSj_fontafFL-Zhl2m7mZu--Dw4';
 
 async function togglePushNotifications() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
