@@ -469,8 +469,10 @@
                         <div class="relative" id="guest-menu-wrapper">
                             <button type="button" id="guest-menu-btn" onclick="toggleGuestMenu()"
                                 aria-label="Guest options menu" aria-expanded="false" aria-haspopup="true"
-                                class="flex items-center justify-center w-9 h-9 rounded-md text-white hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
-                                <i data-lucide="menu" class="w-5 h-5"></i>
+                                class="flex items-center justify-center w-9 h-9 text-white bg-transparent hover:bg-transparent active:bg-transparent focus:outline-none select-none cursor-pointer">
+                                <span id="guest-menu-icon" class="inline-flex items-center justify-center transition-transform duration-200 rotate-0">
+                                    <i data-lucide="menu" class="w-5 h-5"></i>
+                                </span>
                             </button>
                             <div id="guest-menu-dropdown"
                                 class="hidden absolute right-0 top-[calc(100%+8px)] w-44 bg-white rounded-lg shadow-xl border border-gray-100 py-1.5 z-50">
@@ -501,6 +503,10 @@
                     <div id="page-dashboard" class="p-3 sm:p-6">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -601,6 +607,10 @@
 
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -671,38 +681,35 @@
 
                         <!-- Guest Mode Read-Only Facility Summary Card -->
                         <div id="guest-facility-header" class="hidden bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
-                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                                        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary-blue text-[11px] font-semibold">Read-Only Preview</span>
-                                        <span id="guest-fac-status" class="text-xs font-semibold text-primary-teal"></span>
-                                    </div>
-                                    <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
-                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-1.5">
-                                        <span id="guest-fac-location" class="flex items-center gap-1"></span>
-                                        <span id="guest-fac-category" class="flex items-center gap-1"></span>
-                                        <span id="guest-fac-capacity" class="flex items-center gap-1"></span>
-                                        <span id="guest-fac-current" class="flex items-center gap-1"></span>
-                                    </div>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-                                    <button type="button" onclick="showPage('search')"
-                                        class="px-4 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
-                                        Back to Facilities
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                     </button>
-                                    <a id="guest-login-to-book-link" href="../LogInPage/LogInPage.html"
-                                        class="px-4 py-2 bg-primary-blue hover:bg-blue-900 text-white rounded-md text-xs font-semibold transition-colors shadow-sm">
-                                        Login to Book
-                                    </a>
+                                    <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500 mt-2">
+                                    <span id="guest-fac-location" class="flex items-center gap-1"></span>
+                                    <span id="guest-fac-category" class="flex items-center gap-1"></span>
+                                    <span id="guest-fac-capacity" class="flex items-center gap-1"></span>
+                                    <span id="guest-fac-current" class="flex items-center gap-1"></span>
+                                    <span id="guest-fac-status" class="flex items-center gap-1 text-xs font-semibold text-primary-teal"></span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Main Booking Form Card -->
                         <div id="booking-form-card" class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-8 mb-4 sm:mb-6">
-                            <div class="flex items-center justify-between mb-4 sm:mb-8">
-                                <h2 id="booking-title" class="text-primary-blue font-bold text-base sm:text-lg">Reserve Facility</h2>
-                                <button type="button" onclick="predictCrowd()" class="shrink-0 text-[10px] sm:text-xs text-primary-blue border border-primary-blue hover:bg-primary-blue hover:text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full flex items-center transition-colors font-medium shadow-sm bg-white whitespace-nowrap">
+                            <div class="flex items-center justify-between mb-4 sm:mb-8 gap-3">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                    </button>
+                                    <h2 id="booking-title" class="text-primary-blue font-bold text-base sm:text-lg truncate">Reserve Facility</h2>
+                                </div>
+                                <button type="button" onclick="predictCrowd()" class="shrink-0 bg-[#183e87] hover:bg-blue-900 text-white px-5 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold flex items-center gap-1.5 transition-all shadow-sm whitespace-nowrap">
                                     Predict Crowds
                                 </button>
                             </div>
@@ -723,10 +730,11 @@
                                 <div class="flex flex-col gap-6">
                                     <div>
                                         <label
-                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Start
+                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Booking
                                             Date*</label>
-                                        <input id="booking-start-date" type="date" required placeholder="Select start date"
+                                        <input id="booking-start-date" type="date" required placeholder="Select booking date"
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
+                                        <input id="booking-end-date" type="hidden">
                                     </div>
                                     <div>
                                         <label
@@ -757,9 +765,9 @@
                                 <div class="flex flex-col gap-6">
                                     <div>
                                         <label
-                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">End
-                                            Date*</label>
-                                        <input id="booking-end-date" type="date" required placeholder="Select end date"
+                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Num.
+                                            of Participant*</label>
+                                        <input id="booking-participants" type="number" required placeholder="Enter number of participants"
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
                                     </div>
                                     <div>
@@ -776,14 +784,16 @@
                                             <option value="02:30 pm">02:30 pm</option>
                                             <option value="04:00 pm">04:00 pm</option>
                                             <option value="05:30 pm">05:30 pm</option>
+                                            <option value="07:00 pm">07:00 pm</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label
-                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Num.
-                                            of Participant*</label>
-                                        <input id="booking-participants" type="number" required placeholder="Enter number of participants"
-                                            class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
+                                            class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Booking
+                                            Policy</label>
+                                        <div class="bg-blue-50/70 border border-blue-100 rounded-md p-3.5 text-xs text-gray-600 leading-relaxed">
+                                            Casual student and staff bookings are single-day only, up to 2 consecutive slots (3 hours), bookable up to 14 days in advance, with a maximum of 3 active upcoming bookings (1 per facility per day). For multi-day events or tournaments, submit an official application to <a href="https://sukan.umpsa.edu.my" target="_blank" rel="noopener noreferrer" class="text-primary-blue font-semibold underline hover:text-blue-900">UMPSA Sports Centre</a> 7 to 14 working days in advance.
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -798,11 +808,11 @@
                             <div
                                 class="mt-6 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:justify-between">
                                 <button onclick="showPage('search')"
-                                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm">
+                                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm">
                                     Cancel
                                 </button>
                                 <button onclick="proceedToSummary()"
-                                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-md">
+                                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-md">
                                     Continue
                                 </button>
                             </div>
@@ -932,9 +942,15 @@
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
                             <div class="p-4 sm:p-8">
-                                <h2 id="summary-facility-name"
-                                    class="text-primary-blue font-bold text-base sm:text-lg mb-4 sm:mb-8">Reserve
-                                    Facility</h2>
+                                <div class="flex items-center gap-1.5 mb-4 sm:mb-8">
+                                    <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                    </button>
+                                    <h2 id="summary-facility-name"
+                                        class="text-primary-blue font-bold text-base sm:text-lg">Reserve
+                                        Facility</h2>
+                                </div>
 
                                 <div class="space-y-8">
                                     <!-- Booking Details -->
@@ -970,12 +986,12 @@
                                 <div
                                     class="mt-6 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:justify-between">
                                     <button onclick="showPage('booking-form')"
-                                        class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm">
+                                        class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm">
                                         Back
                                     </button>
                                     <button onclick="proceedToConfirmation()"
-                                        class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm">
-                                        BOOK NOW
+                                        class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm">
+                                        Book Now
                                     </button>
                                 </div>
                             </div>
@@ -995,7 +1011,13 @@
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-8">
                             <div class="flex items-center justify-between mb-4 sm:mb-8 gap-2">
-                                <h2 class="text-primary-blue font-bold text-lg">Booking Summary</h2>
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                    </button>
+                                    <h2 class="text-primary-blue font-bold text-lg">Booking Summary</h2>
+                                </div>
                                 <span class="text-sm text-gray-400" id="confirm-order-date">Date: </span>
                             </div>
 
@@ -1018,12 +1040,12 @@
                             <div
                                 class="mt-6 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:justify-between">
                                 <button onclick="showPage('book-now-summary')"
-                                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm">
-                                    CANCEL
+                                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm">
+                                    Cancel
                                 </button>
                                 <button id="btn-submit-booking" onclick="submitBooking()"
-                                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm flex items-center justify-center gap-2">
-                                    CONFIRM BOOKING
+                                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm flex items-center justify-center gap-2">
+                                    Confirm Booking
                                 </button>
                             </div>
                         </div>
@@ -1033,6 +1055,10 @@
                     <div id="page-report" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -1106,12 +1132,12 @@
                                     <div
                                         class="mt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:justify-between">
                                         <button type="button" onclick="clearReportForm()"
-                                            class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm">
-                                            CANCEL
+                                            class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm">
+                                            Cancel
                                         </button>
                                         <button type="button" onclick="submitReport(this)"
-                                            class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all uppercase shadow-sm flex items-center justify-center gap-2">
-                                            SUBMIT REPORT
+                                            class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm flex items-center justify-center gap-2">
+                                            Submit Report
                                         </button>
                                     </div>
                                 </form>
@@ -1161,6 +1187,10 @@
                     <div id="page-announcement" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -1327,17 +1357,23 @@
         window.toggleGuestMenu = function () {
             const dropdown = document.getElementById('guest-menu-dropdown');
             const btn = document.getElementById('guest-menu-btn');
+            const icon = document.getElementById('guest-menu-icon');
             if (!dropdown || !btn) return;
             const willOpen = dropdown.classList.contains('hidden');
             dropdown.classList.toggle('hidden', !willOpen);
             btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (icon) {
+                icon.classList.toggle('rotate-90', willOpen);
+            }
         };
 
         window.closeGuestMenu = function () {
             const dropdown = document.getElementById('guest-menu-dropdown');
             const btn = document.getElementById('guest-menu-btn');
+            const icon = document.getElementById('guest-menu-icon');
             if (dropdown) dropdown.classList.add('hidden');
             if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (icon) icon.classList.remove('rotate-90');
         };
 
         document.addEventListener('click', (e) => {
@@ -1399,15 +1435,59 @@
             document.getElementById('user-email-display').textContent = currentUser.email;
             document.getElementById('user-avatar-badge').textContent = currentUser.email.charAt(0).toUpperCase();
         }
+        updateBackButtons();
 
 
         // ---- App Shell: show/hide pages ----
         const pages = ['dashboard', 'search', 'report', 'announcement', 'booking-form', 'book-now-summary', 'confirm-booking'];
+        const pageHistory = [];
+        let currentViewState = { pageId: isGuestMode ? 'search' : 'dashboard', extra: null };
 
-        function showPage(pageId, extra) {
+        function updateBackButtons() {
+            const nestedPages = ['booking-form', 'book-now-summary', 'confirm-booking'];
+            const canGoBack = pageHistory.length > 0 || nestedPages.includes(currentViewState.pageId);
+            document.querySelectorAll('.dashboard-back-btn').forEach(btn => {
+                btn.disabled = !canGoBack;
+                btn.classList.toggle('opacity-35', !canGoBack);
+                btn.classList.toggle('cursor-not-allowed', !canGoBack);
+            });
+        }
+
+        function goBackPage() {
+            while (pageHistory.length > 0) {
+                const prev = pageHistory.pop();
+                if ((prev.pageId === 'book-now-summary' || prev.pageId === 'confirm-booking') && (!selectedFacility || !bookingData || !bookingData.date)) {
+                    continue;
+                }
+                showPage(prev.pageId, prev.extra, { fromBack: true });
+                return;
+            }
+            const fallbackMap = {
+                'confirm-booking': 'book-now-summary',
+                'book-now-summary': 'booking-form',
+                'booking-form': 'search',
+            };
+            const fallback = fallbackMap[currentViewState.pageId];
+            if (fallback) {
+                showPage(fallback, fallback === 'booking-form' && selectedFacility ? selectedFacility.facility_id : null, { fromBack: true });
+            }
+        }
+
+        function showPage(pageId, extra, options = {}) {
             if (isGuestMode && ['dashboard', 'report', 'book-now-summary', 'confirm-booking'].includes(pageId)) {
                 pageId = 'search';
             }
+
+            if (options && options.clearHistory) {
+                pageHistory.length = 0;
+            } else if (!options || !options.fromBack) {
+                const samePage = currentViewState.pageId === pageId && (currentViewState.extra ?? null) == (extra ?? null);
+                if (!samePage) {
+                    pageHistory.push({ ...currentViewState });
+                    if (pageHistory.length > 25) pageHistory.shift();
+                }
+            }
+            currentViewState = { pageId, extra: extra ?? null };
 
             pages.forEach(p => {
                 const el = document.getElementById('page-' + p);
@@ -1474,14 +1554,13 @@
                         document.getElementById('guest-facility-header')?.classList.remove('hidden');
                         document.getElementById('guest-fac-name').textContent = facility.name;
                         const statusEl = document.getElementById('guest-fac-status');
-                        statusEl.textContent = facility.status;
-                        statusEl.className = `text-xs font-semibold ${facility.status === 'Available' ? 'text-primary-teal' : 'text-yellow-600'}`;
+                        const isAvail = facility.status === 'Available';
+                        statusEl.innerHTML = `<i data-lucide="${isAvail ? 'check-circle' : 'alert-triangle'}" class="w-3.5 h-3.5"></i> ${escapeHtml(facility.status)}`;
+                        statusEl.className = `flex items-center gap-1 text-xs font-semibold ${isAvail ? 'text-primary-teal' : 'text-yellow-600'}`;
                         document.getElementById('guest-fac-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 opacity-70"></i> ${escapeHtml(facility.location)}`;
                         document.getElementById('guest-fac-category').innerHTML = `<i data-lucide="grid" class="w-3.5 h-3.5 opacity-70"></i> ${escapeHtml(facility.type)}`;
                         document.getElementById('guest-fac-capacity').innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5 opacity-70"></i> ${facility.max_capacity != null ? facility.max_capacity + ' max' : 'No Limit'}`;
                         document.getElementById('guest-fac-current').innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5 opacity-70"></i> Currently Using: ${facility.current_capacity || 0} person`;
-                        const loginLink = document.getElementById('guest-login-to-book-link');
-                        if (loginLink) loginLink.href = `../LogInPage/LogInPage.html?redirect_facility=${facility.facility_id}`;
                     } else {
                         if (bookingBc) bookingBc.textContent = 'Booking';
                         document.getElementById('booking-form-card')?.classList.remove('hidden');
@@ -1503,14 +1582,20 @@
                         if (endTimeEl) endTimeEl.selectedIndex = 0;
 
                         const today = new Date().toLocaleDateString('en-CA');
-                        document.querySelectorAll('#page-booking-form input[type="date"]').forEach(input => {
-                            input.value = today;
-                            input.min = today;
-                            if (input._flatpickr) {
-                                input._flatpickr.set('minDate', today);
-                                input._flatpickr.setDate(today, false);
+                        const maxAdvanceDate = getMaxAdvanceDateStr(14);
+                        const startDateEl = document.getElementById('booking-start-date');
+                        const endDateEl = document.getElementById('booking-end-date');
+                        if (startDateEl) {
+                            startDateEl.value = today;
+                            startDateEl.min = today;
+                            startDateEl.max = maxAdvanceDate;
+                            if (startDateEl._flatpickr) {
+                                startDateEl._flatpickr.set('minDate', today);
+                                startDateEl._flatpickr.set('maxDate', maxAdvanceDate);
+                                startDateEl._flatpickr.setDate(today, false);
                             }
-                        });
+                        }
+                        if (endDateEl) endDateEl.value = today;
 
                         if (participantsInput) {
                             participantsInput.placeholder = facility.max_capacity != null ? `Max ${facility.max_capacity}` : 'No limit';
@@ -1521,10 +1606,17 @@
                 }
             }
 
+            updateBackButtons();
             lucide.createIcons();
         }
 
         // ---- Time Parsing Helpers for Multi-slot Check ----
+        function getMaxAdvanceDateStr(days = 14) {
+            const now = new Date();
+            const maxDt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+            return maxDt.toLocaleDateString('en-CA');
+        }
+
         function parseTimeMins(timeStr) {
             const parts = timeStr.trim().split(' ');
             let [hours, minutes] = parts[0].split(':');
@@ -1991,13 +2083,13 @@
                     actionHtml = ''; // No action column for passed
                 } else if (g.status === 'Confirmed') {
                     statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="cancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1 rounded text-xs font-semibold transition-all">Cancel</button></td>`;
+                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="cancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
                     statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
 
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs font-semibold transition-all shadow-sm">Reason</button></td>`;
+                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
                     } else {
                         actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
                     }
@@ -2011,7 +2103,7 @@
                 row.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-[10px] sm:text-xs">${escapeHtml(g.invoice)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(g.participants)} person</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-[10px] sm:text-xs">${escapeHtml(g.facility)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-[10px] sm:text-xs">${escapeHtml(g.facility)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
@@ -2264,16 +2356,16 @@
                 let rightBtnHtml = '';
                 if (isGuestMode) {
                     rightBtnHtml = `<button onclick="showPage('booking-form', ${f.facility_id})"
-                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-6 py-3 rounded-md font-medium text-sm transition-all shadow-sm whitespace-nowrap">
+                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                         View Availability
                     </button>`;
                 } else if (f.status === 'In Maintenance') {
-                    rightBtnHtml = `<button disabled class="w-full md:w-auto bg-gray-300 text-gray-500 cursor-not-allowed px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
+                    rightBtnHtml = `<button disabled class="w-full md:w-auto bg-gray-300 text-gray-500 cursor-not-allowed px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                         Under Maintenance
                     </button>`;
                 } else {
                     rightBtnHtml = `<button onclick="showPage('booking-form', ${f.facility_id})" 
-                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
+                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                         Book Now
                     </button>`;
                 }
@@ -2459,11 +2551,13 @@
             }
         }
 
-        // Sync: when user changes the Start Date input, jump the weekly view
+        // Sync: when user changes the Booking Date input, keep end date aligned and jump the weekly view
         document.addEventListener('DOMContentLoaded', () => {
             const startDateInput = document.getElementById('booking-start-date');
             if (startDateInput) {
                 startDateInput.addEventListener('change', function () {
+                    const endDateEl = document.getElementById('booking-end-date');
+                    if (endDateEl) endDateEl.value = this.value;
                     if (!this.value || !selectedFacility) return;
                     const picked = new Date(this.value + 'T00:00:00');
                     currentWeekMonday = getMondayOfWeek(picked);
@@ -2480,12 +2574,24 @@
 
         function selectSlot(date, index, day, el) {
             if (isGuestMode) return;
+            if (date > getMaxAdvanceDateStr(14)) {
+                showToast('Bookings can only be made up to 14 days in advance.', 'warning');
+                return;
+            }
             if (!selectionStart || (selectionStart && selectionEnd)) {
                 // First click or reset
                 selectionStart = { date, index, day };
                 selectionEnd = null;
+            } else if (date !== selectionStart.date) {
+                // Single-day casual booking rule: start a fresh selection on the new date
+                selectionStart = { date, index, day };
+                selectionEnd = null;
+                showToast('Casual bookings are limited to a single day.', 'info');
+            } else if (Math.abs(index - selectionStart.index) + 1 > 2) {
+                showToast('Each booking is limited to 2 consecutive slots (3 hours max).', 'warning');
+                return;
             } else {
-                // Second click
+                // Second click within same day & 2-slot limit
                 selectionEnd = { date, index, day };
             }
 
@@ -2604,14 +2710,16 @@
             }
             // Get form values
             const startDate = document.getElementById('booking-start-date').value;
-            const endDate = document.getElementById('booking-end-date').value;
+            const endDate = startDate;
+            const endDateInput = document.getElementById('booking-end-date');
+            if (endDateInput) endDateInput.value = startDate;
             const startTime = document.getElementById('booking-start-time').value;
             const endTime = document.getElementById('booking-end-time').value;
             const event = document.getElementById('booking-event').value;
             const participants = document.getElementById('booking-participants').value;
 
             // Simple validation for empty fields First
-            if (!startDate || !startTime || !endDate || !endTime || !event || !participants) {
+            if (!startDate || !startTime || !endTime || !event || !participants) {
                 showToast('Please fill in all required fields marked with *', 'warning');
                 return;
             }
@@ -2627,32 +2735,62 @@
                 return;
             }
 
-            // Past date validation
+            // Date & advance window validation
             const todayStr = new Date().toLocaleDateString('en-CA'); // Gets YYYY-MM-DD in local time
+            const maxAdvanceDate = getMaxAdvanceDateStr(14);
 
-            if (startDate < todayStr || endDate < todayStr) {
+            if (startDate < todayStr) {
                 showToast('You cannot book past dates.', 'warning');
                 return;
             }
-
-            if (startDate > endDate) {
-                showToast('End Date must be after or equal to Start Date.', 'warning');
+            if (startDate > maxAdvanceDate) {
+                showToast(`Bookings can only be made up to 14 days in advance (latest date: ${maxAdvanceDate}).`, 'warning');
                 return;
             }
 
-            if (startDate === endDate) {
-                // Check if end time is before start time
-                const sTimeIdx = slotTimes.findIndex(t => t.start === startTime);
-                const eTimeIdx = slotTimes.findIndex(t => t.end === endTime);
-                if (sTimeIdx > eTimeIdx) {
-                    showToast('End Time cannot be before Start Time.', 'warning');
+            // Check if end time is before start time
+            const sTimeIdx = slotTimes.findIndex(t => t.start === startTime);
+            const eTimeIdx = slotTimes.findIndex(t => t.end === endTime);
+            if (sTimeIdx > eTimeIdx) {
+                showToast('End Time cannot be before Start Time.', 'warning');
+                return;
+            }
+
+            // Save & validate slot count (max 2 consecutive slots / 3 hours)
+            const slotsToBook = getSlotsInRange(startDate, endDate, startTime, endTime);
+            if (slotsToBook.length > 2) {
+                showToast('Each booking is limited to 2 consecutive slots (3 hours max).', 'warning');
+                return;
+            }
+
+            // Active quota check from loaded user bookings
+            if (Array.isArray(allUserBookings) && allUserBookings.length > 0) {
+                const now = new Date();
+                const nowMins = now.getHours() * 60 + now.getMinutes();
+                const activeUpcoming = allUserBookings.filter(b => {
+                    if (b.status !== 'Confirmed') return false;
+                    const bEndDate = b.end_date || b.date;
+                    if (!bEndDate) return false;
+                    if (bEndDate > todayStr) return true;
+                    if (bEndDate < todayStr) return false;
+                    const parts = (b.time_slot || '').split(' - ');
+                    return parts.length === 2 ? parseTimeMins(parts[1]) > nowMins : true;
+                });
+                if (activeUpcoming.length >= 3) {
+                    showToast('You already have 3 active upcoming bookings. Cancel an existing booking or wait for one to finish before booking again.', 'warning');
+                    return;
+                }
+                const alreadySameFacDay = activeUpcoming.some(b => {
+                    if (Number(b.facility_id) !== Number(selectedFacility.facility_id)) return false;
+                    const bDate = b.date || '';
+                    const bEndDate = b.end_date || bDate;
+                    return bDate <= startDate && bEndDate >= startDate;
+                });
+                if (alreadySameFacDay) {
+                    showToast(`You already have a confirmed booking for this facility on ${startDate}.`, 'warning');
                     return;
                 }
             }
-
-
-            // Save data
-            const slotsToBook = getSlotsInRange(startDate, endDate, startTime, endTime);
             bookingData = {
                 startDate,
                 endDate,
@@ -2761,7 +2899,7 @@
                 if (slotsToBook.length === 0) {
                     showToast('Invalid time range selected.', 'warning');
                     btn.disabled = false;
-                    btn.textContent = 'CONFIRM BOOKING';
+                    btn.textContent = 'Confirm Booking';
                     return;
                 }
 
@@ -2783,15 +2921,15 @@
                 selectionStart = null;
                 selectionEnd = null;
                 btn.disabled = false;
-                btn.textContent = 'CONFIRM BOOKING';
+                btn.textContent = 'Confirm Booking';
 
                 fetchBookings();
-                showPage('dashboard');
+                showPage('dashboard', null, { clearHistory: true });
             } catch (err) {
                 console.error('Booking error:', err);
                 showToast(err.message || 'Failed to submit booking.', err.status === 409 ? 'warning' : 'error');
                 btn.disabled = false;
-                btn.textContent = 'CONFIRM BOOKING';
+                btn.textContent = 'Confirm Booking';
             }
         }
         // ---- Report Facility Logic ----
@@ -2912,7 +3050,7 @@
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
                     <td class="px-6 py-4 font-bold text-primary-blue text-xs">${reportIdStr}</td>
-                    <td class="px-6 py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
+                    <td class="px-6 py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
                     <td class="px-6 py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
                     <td class="px-6 py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
                     <td class="px-6 py-4 text-xs">

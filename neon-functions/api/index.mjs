@@ -35,6 +35,21 @@ const CANONICAL_SLOT_LABELS = CANONICAL_SLOTS.map((s) => s.label);
 const CANONICAL_STARTS = CANONICAL_SLOTS.map((s) => s.start);
 const CANONICAL_ENDS = CANONICAL_SLOTS.map((s) => s.end);
 
+const MAX_BOOKING_DAYS = 1;
+const MAX_SLOTS_PER_BOOKING = 2;
+const MAX_ADVANCE_DAYS = 14;
+const MAX_ACTIVE_BOOKINGS_PER_USER = 3;
+const MAX_BOOKINGS_PER_FACILITY_PER_DAY = 1;
+
+function addDaysToDateStr(dateStr, days) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
 // In-memory sliding-window rate limiter per warm worker instance
 const rateLimitStore = new Map();
 
@@ -1081,15 +1096,21 @@ async function handleUserCreateBooking(request, user) {
   const body = await readJsonBody(request);
   const facilityId = parseInt(body.facilityId, 10);
   const startDate = typeof body.startDate === 'string' ? body.startDate.trim() : '';
-  const endDate = typeof body.endDate === 'string' ? body.endDate.trim() : '';
+  const endDate = typeof body.endDate === 'string' && body.endDate.trim() ? body.endDate.trim() : startDate;
   const startTime = typeof body.startTime === 'string' ? body.startTime.trim().toLowerCase() : '';
   const endTime = typeof body.endTime === 'string' ? body.endTime.trim().toLowerCase() : '';
   const purpose = typeof body.purpose === 'string' ? body.purpose.trim() : '';
   const participants = parseInt(body.participants, 10);
 
   if (!Number.isInteger(facilityId) || facilityId <= 0) throw new HttpError(400, 'Invalid facility selected.');
-  if (!isValidDateStr(startDate) || !isValidDateStr(endDate)) throw new HttpError(400, 'Valid start and end dates are required.');
+  if (!isValidDateStr(startDate) || !isValidDateStr(endDate)) throw new HttpError(400, 'Valid booking dates are required.');
   if (startDate > endDate) throw new HttpError(400, 'End Date must be after or equal to Start Date.');
+  if (startDate !== endDate) {
+    throw new HttpError(
+      400,
+      'Casual bookings are limited to a single day. For multi-day events or tournaments, contact UMPSA Sports Centre 7 to 14 working days in advance.'
+    );
+  }
   if (!purpose || purpose.length > 500) throw new HttpError(400, 'Event purpose is required (max 500 characters).');
   if (!Number.isInteger(participants) || participants < 1 || participants > 10000) {
     throw new HttpError(400, 'Number of participants must be at least 1.');
@@ -1100,9 +1121,17 @@ async function handleUserCreateBooking(request, user) {
     throw new HttpError(400, 'You cannot book past dates.');
   }
 
+  const maxAdvanceDate = addDaysToDateStr(myt.dateStr, MAX_ADVANCE_DAYS);
+  if (startDate > maxAdvanceDate) {
+    throw new HttpError(400, `Bookings can only be made up to ${MAX_ADVANCE_DAYS} days in advance (latest date: ${maxAdvanceDate}).`);
+  }
+
   const slotsToBook = expandSlotsInRange(startDate, endDate, startTime, endTime);
   if (!slotsToBook.length) {
     throw new HttpError(400, 'Invalid time slot range selected.');
+  }
+  if (slotsToBook.length > MAX_SLOTS_PER_BOOKING) {
+    throw new HttpError(400, `Each booking is limited to ${MAX_SLOTS_PER_BOOKING} consecutive slots (3 hours max).`);
   }
 
   // Block elapsed slots today in Malaysia Time (UTC+8)
@@ -1112,8 +1141,43 @@ async function handleUserCreateBooking(request, user) {
   }
 
   const booking = await withTransaction(async (client) => {
-    // Advisory lock serializes concurrent bookings per facility
-    await client.query('SELECT pg_advisory_xact_lock($1)', [facilityId]);
+    // Advisory locks (always user first, then facility) prevent race conditions without deadlocks
+    await client.query('SELECT pg_advisory_xact_lock(2, $1)', [user.id]);
+    await client.query('SELECT pg_advisory_xact_lock(1, $1)', [facilityId]);
+
+    const userBookingsRes = await client.query(
+      `SELECT booking_id, facility_id, date, end_date, time_slot
+       FROM public."Booking"
+       WHERE user_id = $1
+         AND status = 'Confirmed'
+         AND COALESCE(end_date, date) >= $2::date`,
+      [user.id, myt.dateStr]
+    );
+    const activeUpcoming = userBookingsRes.rows.filter((b) => {
+      const bEndDate = formatDateOnly(b.end_date) || formatDateOnly(b.date);
+      if (!bEndDate) return false;
+      if (bEndDate > myt.dateStr) return true;
+      const range = parseSlotRange(b.time_slot);
+      return range ? range.end > myt.mins : true;
+    });
+
+    if (activeUpcoming.length >= MAX_ACTIVE_BOOKINGS_PER_USER) {
+      throw new HttpError(
+        400,
+        `You already have ${MAX_ACTIVE_BOOKINGS_PER_USER} active upcoming bookings. Cancel an existing booking or wait for one to finish before booking again.`
+      );
+    }
+
+    const sameFacilityDayCount = activeUpcoming.filter((b) => {
+      if (Number(b.facility_id) !== facilityId) return false;
+      const bDate = formatDateOnly(b.date) || '';
+      const bEndDate = formatDateOnly(b.end_date) || bDate;
+      return bDate <= startDate && bEndDate >= startDate;
+    }).length;
+
+    if (sameFacilityDayCount >= MAX_BOOKINGS_PER_FACILITY_PER_DAY) {
+      throw new HttpError(400, `You already have a confirmed booking for this facility on ${startDate}.`);
+    }
 
     const facRes = await client.query(
       'SELECT facility_id, name, status, max_capacity FROM public."Facility" WHERE facility_id = $1 LIMIT 1',
