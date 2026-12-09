@@ -88,36 +88,24 @@
             color: #6b7280;
         }
 
-        .nav-link:hover {
-            color: #009ca6;
-            background: #f0fdfe;
+        .nav-link:hover:not(.active) {
+            color: #183e87;
+            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.08) 60%, rgba(0, 156, 166, 0) 100%);
         }
 
         .nav-link.active {
-            color: #009ca6;
-            background: #f0fdfe;
+            color: #ffffff;
+            background: linear-gradient(90deg, #183e87 0%, rgba(0, 156, 166, 0.85) 58%, rgba(0, 156, 166, 0) 100%);
         }
 
-        .nav-link .nav-bar {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            border-radius: 0 4px 4px 0;
-            opacity: 0;
-            transition: opacity 0.15s;
-            background: #009ca6;
+        .nav-link:hover:not(.active) i,
+        .nav-link:hover:not(.active) svg {
+            color: #183e87;
         }
 
-        .nav-link:hover .nav-bar,
-        .nav-link.active .nav-bar {
-            opacity: 1;
-        }
-
-        .nav-link:hover i,
-        .nav-link.active i {
-            color: #009ca6;
+        .nav-link.active i,
+        .nav-link.active svg {
+            color: #ffffff;
         }
 
         /* Main tabs (dark blue for bookings and search) */
@@ -326,36 +314,32 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="py-4 px-3 flex flex-col gap-1 flex-shrink-0">
+                <nav class="py-4 px-0 flex flex-col gap-1 flex-shrink-0">
                     <a href="#" data-nav="dashboard"
-                        class="nav-link active relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link active relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('dashboard', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="home" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">My Dashboard</span>
                         <span id="badge-user-cancelled"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="search"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('search', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Book Facility</span>
                     </a>
                     <a href="#" data-nav="report"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('report', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Issue Reports</span>
                         <span id="badge-user-report"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="announcement"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('announcement', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="megaphone" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Announcements</span>
                         <span id="badge-announcement"
@@ -363,20 +347,20 @@
                     </a>
                 </nav>
 
-                <!-- Guest Mode Mobile/Tablet Drawer Actions -->
-                <div id="guest-sidebar-actions" class="hidden px-3 pb-3 pt-2 border-t border-gray-100 flex-col gap-1 flex-shrink-0">
+                <!-- Guest Mode Sidebar Actions -->
+                <div id="guest-sidebar-actions" class="hidden px-0 pb-3 pt-2 border-t border-gray-100 flex-col gap-1 flex-shrink-0">
                     <a href="../LogInPage/LogInPage.html"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
                         <i data-lucide="log-in" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Login</span>
                     </a>
                     <a href="../RegisterPage/RegisterPage.html"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
                         <i data-lucide="user-plus" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Register</span>
                     </a>
                     <a href="../index.html" onclick="exitGuestMode()"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600 transition-colors">
+                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600 transition-colors">
                         <i data-lucide="log-out" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Exit</span>
                     </a>
@@ -483,36 +467,8 @@
                             </button>
                         </div>
                     </div>
-                    <div id="guest-topbar-controls" class="hidden flex items-center gap-2.5 flex-shrink-0">
+                    <div id="guest-topbar-controls" class="hidden flex items-center flex-shrink-0">
                         <span class="text-white/90 text-xs sm:text-sm font-medium whitespace-nowrap">Guest View</span>
-                        <div class="relative hidden lg:block" id="guest-menu-wrapper">
-                            <button type="button" id="guest-menu-btn" onclick="toggleGuestMenu()"
-                                aria-label="Guest options menu" aria-expanded="false" aria-haspopup="true"
-                                class="flex items-center justify-center w-9 h-9 text-white bg-transparent hover:bg-transparent active:bg-transparent focus:outline-none select-none cursor-pointer">
-                                <span id="guest-menu-icon" class="inline-flex items-center justify-center transition-transform duration-200 rotate-0">
-                                    <i data-lucide="menu" class="w-5 h-5"></i>
-                                </span>
-                            </button>
-                            <div id="guest-menu-dropdown"
-                                class="hidden absolute right-0 top-[calc(100%+8px)] w-44 bg-white rounded-lg shadow-xl border border-gray-100 py-1.5 z-50">
-                                <a href="../LogInPage/LogInPage.html"
-                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue flex items-center gap-2.5 transition-colors">
-                                    <i data-lucide="log-in" class="w-4 h-4"></i>
-                                    Login
-                                </a>
-                                <a href="../RegisterPage/RegisterPage.html"
-                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue flex items-center gap-2.5 transition-colors">
-                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                    Register
-                                </a>
-                                <div class="my-1 border-t border-gray-100"></div>
-                                <a href="../index.html" onclick="exitGuestMode()"
-                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-red-600 flex items-center gap-2.5 transition-colors">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                                    Exit
-                                </a>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -1367,39 +1323,6 @@
             sessionStorage.removeItem('guest_mode');
         };
 
-        window.toggleGuestMenu = function () {
-            const dropdown = document.getElementById('guest-menu-dropdown');
-            const btn = document.getElementById('guest-menu-btn');
-            const icon = document.getElementById('guest-menu-icon');
-            if (!dropdown || !btn) return;
-            const willOpen = dropdown.classList.contains('hidden');
-            dropdown.classList.toggle('hidden', !willOpen);
-            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            if (icon) {
-                icon.classList.toggle('rotate-90', willOpen);
-            }
-        };
-
-        window.closeGuestMenu = function () {
-            const dropdown = document.getElementById('guest-menu-dropdown');
-            const btn = document.getElementById('guest-menu-btn');
-            const icon = document.getElementById('guest-menu-icon');
-            if (dropdown) dropdown.classList.add('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-            if (icon) icon.classList.remove('rotate-90');
-        };
-
-        document.addEventListener('click', (e) => {
-            const wrapper = document.getElementById('guest-menu-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeGuestMenu();
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeGuestMenu();
-        });
-
         function setupGuestModeUI() {
             document.title = 'UMPSA Pekan Facilities (Guest)';
             document.getElementById('page-dashboard')?.classList.add('hidden');
@@ -1424,7 +1347,7 @@
             const guestSide = document.getElementById('guest-sidebar-actions');
             if (guestSide) {
                 guestSide.classList.remove('hidden');
-                guestSide.classList.add('flex', 'lg:hidden');
+                guestSide.classList.add('flex');
             }
             document.getElementById('guest-mode-banner')?.classList.remove('hidden');
             document.getElementById('booking-form-card')?.classList.add('hidden');
