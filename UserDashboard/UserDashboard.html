@@ -90,12 +90,12 @@
 
         .nav-link:hover:not(.active) {
             color: #183e87;
-            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.08) 60%, rgba(0, 156, 166, 0) 100%);
+            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.12) 45%, #ffffff 85%);
         }
 
         .nav-link.active {
             color: #ffffff;
-            background: linear-gradient(90deg, #183e87 0%, rgba(0, 156, 166, 0.85) 58%, rgba(0, 156, 166, 0) 100%);
+            background: linear-gradient(90deg, #183e87 0%, #009ca6 45%, #ffffff 85%);
         }
 
         .nav-link:hover:not(.active) i,
@@ -314,9 +314,9 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="py-4 px-0 flex flex-col gap-1 flex-shrink-0">
+                <nav class="py-2 px-0 flex flex-col gap-0.5 flex-shrink-0">
                     <a href="#" data-nav="dashboard"
-                        class="nav-link active relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
+                        class="nav-link active relative flex items-center gap-3 px-6 py-2 overflow-hidden"
                         onclick="showPage('dashboard', this)">
                         <i data-lucide="home" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">My Dashboard</span>
@@ -324,13 +324,13 @@
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="search"
-                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2 overflow-hidden"
                         onclick="showPage('search', this)">
                         <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Book Facility</span>
                     </a>
                     <a href="#" data-nav="report"
-                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2 overflow-hidden"
                         onclick="showPage('report', this)">
                         <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Issue Reports</span>
@@ -338,7 +338,7 @@
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="announcement"
-                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2 overflow-hidden"
                         onclick="showPage('announcement', this)">
                         <i data-lucide="megaphone" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Announcements</span>
@@ -348,62 +348,62 @@
                 </nav>
 
                 <!-- Guest Mode Sidebar Actions -->
-                <div id="guest-sidebar-actions" class="hidden px-0 pb-3 pt-2 border-t border-gray-100 flex-col gap-1 flex-shrink-0">
+                <div id="guest-sidebar-actions" class="hidden px-0 py-1.5 border-t border-gray-100 flex-col gap-0.5 flex-shrink-0">
                     <a href="../LogInPage/LogInPage.html"
-                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        class="flex items-center gap-3 px-6 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
                         <i data-lucide="log-in" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Login</span>
                     </a>
                     <a href="../RegisterPage/RegisterPage.html"
-                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        class="flex items-center gap-3 px-6 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
                         <i data-lucide="user-plus" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Register</span>
                     </a>
                     <a href="../index.html" onclick="exitGuestMode()"
-                        class="flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600 transition-colors">
+                        class="flex items-center gap-3 px-6 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600 transition-colors">
                         <i data-lucide="log-out" class="w-4 h-4 flex-shrink-0"></i>
                         <span>Exit</span>
                     </a>
                 </div>
 
-                <div class="flex-1 min-h-[12px]"></div>
+                <div class="flex-1"></div>
 
                 <!-- Facility Filter Box -->
-                <div class="p-4 border-t border-gray-100 flex flex-col gap-3.5 pb-6 flex-shrink-0">
+                <div class="px-3.5 py-2.5 pb-3 border-t border-gray-100 flex flex-col gap-2 flex-shrink-0">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[11px] font-bold text-primary-blue uppercase tracking-wider leading-none">Filter Facilities</p>
                         <button type="button" onclick="resetFacilityFilters()"
                             class="text-[11px] font-medium text-gray-400 hover:text-gray-600 transition-colors leading-none">Reset</button>
                     </div>
-                    <div class="flex flex-col gap-1.5">
+                    <div class="flex flex-col gap-1">
                         <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Capacity</label>
                         <div class="grid grid-cols-3 gap-0.5 bg-gray-100 p-0.5 rounded-md" role="radiogroup" aria-label="Facility capacity filter">
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="" checked class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
-                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">All</span>
+                                <span class="block text-center text-xs font-medium py-1 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">All</span>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="no-limit" class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
-                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">No Limit</span>
+                                <span class="block text-center text-xs font-medium py-1 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">No Limit</span>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="set-limit" class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.remove('hidden');">
-                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">Custom</span>
+                                <span class="block text-center text-xs font-medium py-1 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">Custom</span>
                             </label>
                         </div>
                         <div id="filter-cap-limit-wrapper" class="hidden mt-1">
                             <input id="filter-max-capacity" type="number" min="1" placeholder="Max participants (e.g. 15)"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-md px-3 py-2 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-md px-3 py-1.5 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
                         </div>
                     </div>
-                    <div class="flex flex-col gap-1.5">
+                    <div class="flex flex-col gap-1">
                         <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Status</label>
                         <div class="relative">
                             <select id="filter-status"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-1.5 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
                                 <option value="">All Statuses</option>
                                 <option value="Available">Available</option>
                                 <option value="In Maintenance">In Maintenance</option>
@@ -413,11 +413,11 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex flex-col gap-1.5">
+                    <div class="flex flex-col gap-1">
                         <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Category</label>
                         <div class="relative">
                             <select id="filter-category"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-1.5 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
                                 <option value="">All Categories</option>
                                 <option value="Indoor">Indoor</option>
                                 <option value="Outdoor">Outdoor</option>
@@ -429,7 +429,7 @@
                     </div>
                     <button type="button"
                         onclick="showPage('search', document.querySelector('[data-nav=search]')); applyFilters();"
-                        class="w-full bg-primary-blue hover:bg-blue-900 text-white font-semibold text-xs py-2 rounded-md transition-colors">
+                        class="w-full bg-primary-blue hover:bg-blue-900 text-white font-semibold text-xs py-1.5 rounded-md transition-colors">
                         Apply Filters
                     </button>
                 </div>
