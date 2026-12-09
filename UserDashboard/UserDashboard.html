@@ -363,6 +363,25 @@
                     </a>
                 </nav>
 
+                <!-- Guest Mode Mobile/Tablet Drawer Actions -->
+                <div id="guest-sidebar-actions" class="hidden px-3 pb-3 pt-2 border-t border-gray-100 flex-col gap-1 flex-shrink-0">
+                    <a href="../LogInPage/LogInPage.html"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        <i data-lucide="log-in" class="w-4 h-4 flex-shrink-0"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="../RegisterPage/RegisterPage.html"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-primary-blue transition-colors">
+                        <i data-lucide="user-plus" class="w-4 h-4 flex-shrink-0"></i>
+                        <span>Register</span>
+                    </a>
+                    <a href="../index.html" onclick="exitGuestMode()"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4 flex-shrink-0"></i>
+                        <span>Exit</span>
+                    </a>
+                </div>
+
                 <div class="flex-1 min-h-[12px]"></div>
 
                 <!-- Facility Filter Box -->
@@ -440,9 +459,11 @@
                     style="height:56px; background: linear-gradient(90deg, #183e87 0%, #009ca6 100%);">
                     <!-- Hamburger (mobile only) -->
                     <button id="hamburger-btn" onclick="toggleSidebar()"
-                        class="lg:hidden flex items-center justify-center w-9 h-9 rounded-md text-white hover:bg-white/10 transition-colors flex-shrink-0"
+                        class="lg:hidden flex items-center justify-center w-9 h-9 text-white bg-transparent hover:bg-transparent active:bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0"
                         aria-label="Toggle navigation">
-                        <i data-lucide="menu" class="w-6 h-6"></i>
+                        <span id="sidebar-hamburger-icon" class="inline-flex items-center justify-center transition-transform duration-200 rotate-0">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </span>
                     </button>
                     <span id="topbar-title" class="text-white font-semibold text-[12px] sm:text-[15px] truncate mr-auto">UMPSA Pekan -
                         SFBS </span>
@@ -463,10 +484,8 @@
                         </div>
                     </div>
                     <div id="guest-topbar-controls" class="hidden flex items-center gap-2.5 flex-shrink-0">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white text-xs font-medium whitespace-nowrap">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Guest View
-                        </span>
-                        <div class="relative" id="guest-menu-wrapper">
+                        <span class="text-white/90 text-xs sm:text-sm font-medium whitespace-nowrap">Guest View</span>
+                        <div class="relative hidden lg:block" id="guest-menu-wrapper">
                             <button type="button" id="guest-menu-btn" onclick="toggleGuestMenu()"
                                 aria-label="Guest options menu" aria-expanded="false" aria-haspopup="true"
                                 class="flex items-center justify-center w-9 h-9 text-white bg-transparent hover:bg-transparent active:bg-transparent focus:outline-none select-none cursor-pointer">
@@ -504,7 +523,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -564,21 +583,21 @@
                             <!-- Table -->
                             <div class="p-3 sm:p-6 flex-1 flex flex-col">
                                 <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
-                                    <table class="w-full text-xs sm:text-sm text-left">
+                                    <table class="w-full text-[12px] sm:text-[13px] text-left">
                                         <thead
-                                            class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-white">
+                                            class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-white">
                                             <tr id="booking-list-header">
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Invoice No</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Participant
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Invoice No</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Participant
                                                 </th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Facility/Event
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility/Event
                                                 </th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Booking Date
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Booking Date
                                                 </th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Event Date</th>
-                                                <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Status</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Event Date</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Status</th>
                                                 <th id="booking-action-col"
-                                                    class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Action</th>
+                                                    class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="booking-list-rows" class="divide-y divide-gray-50">
@@ -608,7 +627,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -684,7 +703,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                     </button>
                                     <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
@@ -704,7 +723,7 @@
                             <div class="flex items-center justify-between mb-4 sm:mb-8 gap-3">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                     </button>
                                     <h2 id="booking-title" class="text-primary-blue font-bold text-base sm:text-lg truncate">Reserve Facility</h2>
@@ -944,7 +963,7 @@
                             <div class="p-4 sm:p-8">
                                 <div class="flex items-center gap-1.5 mb-4 sm:mb-8">
                                     <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                     </button>
                                     <h2 id="summary-facility-name"
@@ -1013,7 +1032,7 @@
                             <div class="flex items-center justify-between mb-4 sm:mb-8 gap-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                     </button>
                                     <h2 class="text-primary-blue font-bold text-lg">Booking Summary</h2>
@@ -1022,13 +1041,13 @@
                             </div>
 
                             <div class="border border-gray-100 rounded-lg overflow-x-auto">
-                                <table class="w-full text-xs sm:text-sm text-left">
+                                <table class="w-full text-[12px] sm:text-[13px] text-left">
                                     <thead
-                                        class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
+                                        class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                         <tr>
-                                            <th class="px-3 sm:px-6 pb-2 pt-3 sm:pt-4 font-medium text-left">Date</th>
-                                            <th class="px-3 sm:px-6 pb-2 pt-3 sm:pt-4 font-medium text-left">Item</th>
-                                            <th class="px-3 sm:px-6 pb-2 pt-3 sm:pt-4 font-medium text-left">Qty</th>
+                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Date</th>
+                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Item</th>
+                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody id="confirm-table-body" class="divide-y divide-gray-50">
@@ -1056,7 +1075,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -1150,18 +1169,18 @@
                                     <h3 class="text-sm font-semibold text-primary-blue mb-4">My Submitted Reports</h3>
 
                                     <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
-                                        <table class="w-full text-xs sm:text-sm text-left">
+                                        <table class="w-full text-[12px] sm:text-[13px] text-left">
                                             <thead
-                                                class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
+                                                class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                                 <tr>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Report ID
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Report ID
                                                     </th>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Facility
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility
                                                     </th>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Date</th>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Issue</th>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Proof</th>
-                                                    <th class="px-2 sm:px-6 pb-2 pt-3 font-medium text-left">Status</th>
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Date</th>
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Issue</th>
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Proof</th>
+                                                    <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="report-list-rows" class="divide-y divide-gray-50">
@@ -1188,7 +1207,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -1307,12 +1326,22 @@
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('open');
+            const icon = document.getElementById('sidebar-hamburger-icon');
+            const isOpen = sidebar.classList.toggle('open');
+            overlay.classList.toggle('open', isOpen);
+            if (icon) {
+                icon.classList.toggle('rotate-90', isOpen);
+                icon.classList.toggle('rotate-0', !isOpen);
+            }
         }
         function closeSidebar() {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
+            const icon = document.getElementById('sidebar-hamburger-icon');
+            if (icon) {
+                icon.classList.remove('rotate-90');
+                icon.classList.add('rotate-0');
+            }
         }
 
         function filterSidebar() {
@@ -1408,6 +1437,11 @@
             document.getElementById('badge-announcement')?.classList.add('hidden');
             document.getElementById('user-profile-menu')?.classList.add('hidden');
             document.getElementById('guest-topbar-controls')?.classList.remove('hidden');
+            const guestSide = document.getElementById('guest-sidebar-actions');
+            if (guestSide) {
+                guestSide.classList.remove('hidden');
+                guestSide.classList.add('flex', 'lg:hidden');
+            }
             document.getElementById('guest-mode-banner')?.classList.remove('hidden');
             document.getElementById('booking-form-card')?.classList.add('hidden');
             document.getElementById('guest-facility-header')?.classList.remove('hidden');
@@ -2068,7 +2102,7 @@
 
                 let actionHtml = '';
                 let statusHtml = '';
-                const baseStyle = "font-bold uppercase inline-block text-[10px]";
+                const baseStyle = "font-semibold inline-block text-[12px] sm:text-[13px]";
 
                 // Determine if this booking has passed (by day)
                 const isPassed = g.status === 'Confirmed' && (() => {
@@ -2078,34 +2112,34 @@
                 })();
 
                 if (isPassed || currentSubTab === 'passed' || g.status === 'Passed') {
-                    statusHtml = `<span class="${baseStyle} text-gray-400">PASSED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-400">Passed</span>`;
                     actionHtml = ''; // No action column for passed
                 } else if (g.status === 'Confirmed') {
-                    statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="cancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
+                    statusHtml = `<span class="${baseStyle} text-primary-teal">Confirmed</span>`;
+                    actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"><button onclick="cancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
-                    statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
+                    statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">Cancelled</span></div>`;
 
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
+                        actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
                     } else {
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
+                        actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"></td>`;
                     }
                 } else {
-                    statusHtml = `<span class="${baseStyle} text-gray-600">${g.status?.toUpperCase() || '-'}</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-600">${escapeHtml(g.status || '-')}</span>`;
+                    actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"></td>`;
                 }
 
                 const row = document.createElement('tr');
                 row.className = 'booking-row hover:bg-gray-50 transition-colors';
                 row.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-[10px] sm:text-xs">${escapeHtml(g.invoice)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(g.participants)} person</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-[10px] sm:text-xs">${escapeHtml(g.facility)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">${escapeHtml(g.invoice)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(g.participants)} person</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-600 text-[12px] sm:text-[13px]">${escapeHtml(g.facility)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(bookingDate)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(eventDateDisplay)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle">${statusHtml}</td>
                     ${actionHtml}
                 `;
                 container.appendChild(row);
@@ -2829,14 +2863,14 @@
                 : `${bookingData.startDate} ${bookingData.startTime} - ${bookingData.endDate} ${bookingData.endTime}`;
 
             row.innerHTML = `
-                <td class="px-6 py-4 text-gray-600 text-[13px] font-medium whitespace-nowrap">
+                <td class="px-4 sm:px-6 py-3.5 align-middle text-gray-600 text-[12px] sm:text-[13px] font-medium whitespace-nowrap">
                     <div class="flex flex-col">
                         <span class="font-bold text-primary-blue">${dateSummary}</span>
                         <span class="text-xs text-gray-400">${bookingData.slots.length} slots selected</span>
                     </div>
                 </td>
-                <td class="px-6 py-4 text-primary-blue font-semibold text-[13px]">${selectedFacility.name}</td>
-                <td class="px-6 py-4 text-gray-500 text-[13px]">1</td>
+                <td class="px-4 sm:px-6 py-3.5 align-middle text-primary-blue font-semibold text-[12px] sm:text-[13px]">${selectedFacility.name}</td>
+                <td class="px-4 sm:px-6 py-3.5 align-middle text-gray-500 text-[12px] sm:text-[13px]">1</td>
             `;
             tbody.appendChild(row);
 
@@ -3037,27 +3071,27 @@
                 const facilityName = escapeHtml(r.Facility ? r.Facility.name : 'Unknown');
                 const descSafe = escapeHtml(r.issue_description);
                 const proofSafe = escapeHtml(r.image_proof);
-                const baseStyle = "font-bold uppercase inline-block text-[10px]";
+                const baseStyle = "font-semibold inline-block text-[12px] sm:text-[13px]";
 
                 const statusHtml = r.status === 'Pending'
-                    ? `<span class="${baseStyle} text-yellow-500">PENDING</span>`
-                    : `<span class="${baseStyle} text-primary-teal">RESOLVED</span>`;
+                    ? `<span class="${baseStyle} text-yellow-500">Pending</span>`
+                    : `<span class="${baseStyle} text-primary-teal">Resolved</span>`;
 
                 const reportIdStr = r.report_id ? `REP-${r.report_id.toString().padStart(3, '0')}` : '-';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-6 py-4 font-bold text-primary-blue text-xs">${reportIdStr}</td>
-                    <td class="px-6 py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
-                    <td class="px-6 py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
-                    <td class="px-6 py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
-                    <td class="px-6 py-4 text-xs">
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">${reportIdStr}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-600 text-[12px] sm:text-[13px]">${facilityName}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(reportDate)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px]">
                         <a href="${proofSafe}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-primary-blue hover:underline font-medium">
-                            <i data-lucide="image" class="w-3.5 h-3.5"></i> View Proof
+                            <i data-lucide="image" class="w-4 h-4"></i> View Proof
                         </a>
                     </td>
-                    <td class="px-6 py-4">${statusHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle">${statusHtml}</td>
                 `;
                 container.appendChild(tr);
             });

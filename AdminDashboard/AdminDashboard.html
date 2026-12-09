@@ -365,9 +365,11 @@
                     style="height:56px; background: linear-gradient(90deg, #183e87 0%, #009ca6 100%);">
                     <!-- Hamburger (mobile only) -->
                     <button id="hamburger-btn" onclick="toggleSidebar()"
-                        class="lg:hidden flex items-center justify-center w-9 h-9 rounded-md text-white hover:bg-white/10 transition-colors flex-shrink-0"
+                        class="lg:hidden flex items-center justify-center w-9 h-9 text-white bg-transparent hover:bg-transparent active:bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0"
                         aria-label="Toggle navigation">
-                        <i data-lucide="menu" class="w-6 h-6"></i>
+                        <span id="sidebar-hamburger-icon" class="inline-flex items-center justify-center transition-transform duration-200 rotate-0">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </span>
                     </button>
                     <span class="text-white font-semibold text-[12px] sm:text-[15px] truncate mr-auto">UMPSA Pekan -
                         SFBS (Admin)</span>
@@ -396,7 +398,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -426,14 +428,14 @@
                                 <!-- Recent Reports -->
                                 <h3 class="text-sm font-semibold text-primary-blue mb-4">Pending Facility Reports</h3>
                                 <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white mb-2">
-                                    <table class="w-full text-xs sm:text-sm text-left">
+                                    <table class="w-full text-[12px] sm:text-[13px] text-left">
                                         <thead
-                                            class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
+                                            class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                             <tr>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Report ID</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Facility</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Issue</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Date</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Report ID</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Issue</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Date</th>
                                             </tr>
                                         </thead>
                                         <tbody id="recent-reports-rows" class="divide-y divide-gray-50">
@@ -451,15 +453,15 @@
                                 <!-- Recent Bookings -->
                                 <h3 class="text-sm font-semibold text-primary-blue mt-6 mb-4">Recent Bookings</h3>
                                 <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
-                                    <table class="w-full text-xs sm:text-sm text-left">
+                                    <table class="w-full text-[12px] sm:text-[13px] text-left">
                                         <thead
-                                            class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
+                                            class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100">
                                             <tr>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Invoice No</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">User Email</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Facility</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Date</th>
-                                                <th class="px-3 sm:px-6 py-3 font-medium text-left">Status</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Invoice No</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">User Email</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Date</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody id="recent-bookings-rows" class="divide-y divide-gray-50">
@@ -482,7 +484,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -540,23 +542,23 @@
                             <div class="p-3 sm:p-6 flex-1 flex flex-col bg-gray-50/30">
                                 <div id="admin-booking-list-rows-wrap"
                                     class="border border-gray-100 rounded-lg overflow-x-auto bg-white relative shadow-sm">
-                                    <table class="w-full text-xs sm:text-sm text-left">
+                                    <table class="w-full text-[12px] sm:text-[13px] text-left">
                                         <thead
-                                            class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                            class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
                                             <tr>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Invoice No
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Invoice No
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">User Email
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">User Email
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Facility
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Booking Date
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Booking Date
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Event Date
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Event Date
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Status</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Status</th>
                                                 <th id="admin-booking-action-col"
-                                                    class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Action</th>
+                                                    class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="admin-booking-list-rows" class="divide-y divide-gray-50">
@@ -580,7 +582,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -650,7 +652,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -701,21 +703,21 @@
                             <div class="p-3 sm:p-6 flex-1 flex flex-col bg-gray-50/30">
                                 <div
                                     class="border border-gray-100 rounded-lg overflow-x-auto bg-white relative shadow-sm">
-                                    <table class="w-full text-xs sm:text-sm text-left">
+                                    <table class="w-full text-[12px] sm:text-[13px] text-left">
                                         <thead
-                                            class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                            class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
                                             <tr>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Report ID
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Report ID
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Facility
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Description
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Description
                                                 </th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Date</th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Proof</th>
-                                                <th class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Status</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Date</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Proof</th>
+                                                <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Status</th>
                                                 <th id="admin-action-col-reports"
-                                                    class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-left">Action</th>
+                                                    class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="admin-report-list-rows" class="divide-y divide-gray-50">
@@ -921,16 +923,16 @@
                                             <div id="report-kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
                                             <div class="relative w-full mb-6 h-[260px] sm:h-[360px]"><canvas id="facilityUsageChart"></canvas></div>
                                             <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
-                                                <table class="w-full text-xs sm:text-sm text-left">
-                                                    <thead class="text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                                <table class="w-full text-[12px] sm:text-[13px] text-left">
+                                                    <thead class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
                                                         <tr>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Facility</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Type</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Bookings</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Participants</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Unique Users</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Top Slot</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Peak Day</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Type</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Bookings</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Participants</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Unique Users</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Top Slot</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Peak Day</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="report-summary-table-body" class="divide-y divide-gray-50"></tbody>
@@ -1069,14 +1071,14 @@
                                             <div id="issue-report-kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
                                             <div class="relative w-full mb-6 h-[260px] sm:h-[360px]"><canvas id="issuesChart"></canvas></div>
                                             <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
-                                                <table class="w-full text-xs sm:text-sm text-left">
-                                                    <thead class="text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                                <table class="w-full text-[12px] sm:text-[13px] text-left">
+                                                    <thead class="text-[11px] sm:text-[12px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
                                                         <tr>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Facility</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Total Issues</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Pending</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Resolved</th>
-                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Most Recent Report</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Facility</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Total Issues</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Pending</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-center align-middle">Resolved</th>
+                                                            <th class="px-4 sm:px-6 py-3.5 font-medium text-left align-middle">Most Recent Report</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="issue-report-table-body" class="divide-y divide-gray-50"></tbody>
@@ -1251,7 +1253,7 @@
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
                                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -1740,12 +1742,22 @@
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('open');
+            const icon = document.getElementById('sidebar-hamburger-icon');
+            const isOpen = sidebar.classList.toggle('open');
+            overlay.classList.toggle('open', isOpen);
+            if (icon) {
+                icon.classList.toggle('rotate-90', isOpen);
+                icon.classList.toggle('rotate-0', !isOpen);
+            }
         }
         function closeSidebar() {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
+            const icon = document.getElementById('sidebar-hamburger-icon');
+            if (icon) {
+                icon.classList.remove('rotate-90');
+                icon.classList.add('rotate-0');
+            }
         }
 
         function filterSidebar() {
@@ -1965,10 +1977,10 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${reportIdFmt}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">${reportIdFmt}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-600 text-[12px] sm:text-[13px]">${facilityName}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(reportDate)}</td>
                 `;
                 container.appendChild(tr);
             });
@@ -2024,32 +2036,32 @@
                 const facilityName = escapeHtml(b.Facility ? b.Facility.name : 'Unknown');
                 const bookingDate = formatDisplayDate(b.date);
                 let statusHtml = '';
-                const baseStyle = "font-bold uppercase inline-block text-[10px]";
+                const baseStyle = "font-semibold inline-block text-[12px] sm:text-[13px]";
 
                 const todayCheck = new Date().toLocaleDateString('en-CA');
                 const lastDate = b.end_date || b.date;
                 const isPassed = b.status === 'Confirmed' && lastDate < todayCheck;
 
                 if (isPassed || b.status === 'Passed') {
-                    statusHtml = `<span class="${baseStyle} text-gray-400">PASSED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-400">Passed</span>`;
                 } else if (b.status === 'Confirmed') {
-                    statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-primary-teal">Confirmed</span>`;
                 } else if (b.status === 'Cancelled') {
-                    statusHtml = `<span class="${baseStyle} text-red-500">CANCELLED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-red-500">Cancelled</span>`;
                 } else if (b.status === 'Pending') {
-                    statusHtml = `<span class="${baseStyle} text-yellow-500">PENDING</span>`;
+                    statusHtml = `<span class="${baseStyle} text-yellow-500">Pending</span>`;
                 } else {
-                    statusHtml = `<span class="${baseStyle} text-gray-600">${b.status?.toUpperCase() || '-'}</span>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-600">${escapeHtml(b.status || '-')}</span>`;
                 }
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(b.invoice_number || '-')}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${userEmail}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 font-medium">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">${escapeHtml(b.invoice_number || '-')}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${userEmail}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600 font-medium">${facilityName}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(bookingDate)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${statusHtml}</td>
                 `;
                 container.appendChild(tr);
             });
@@ -2196,7 +2208,7 @@
 
             renderPaginationControls('admin-booking-pagination', currentAdminBookingPage, totalPages, 'changeAdminBookingPage');
 
-            const baseStyle = "font-bold uppercase inline-block text-[10px]";
+            const baseStyle = "font-semibold inline-block text-[12px] sm:text-[13px]";
 
             paginatedBookings.forEach(g => {
                 g.dateRange.sort();
@@ -2215,25 +2227,25 @@
                 let actionHtml = '';
 
                 if (isPassed || currentAdminBookingsTab === 'passed' || g.status === 'Passed') {
-                    statusHtml = `<span class="${baseStyle} text-gray-400">PASSED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-400">Passed</span>`;
                     actionHtml = ''; // No action for passed
                 } else if (g.status === 'Confirmed') {
-                    statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminCancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
+                    statusHtml = `<span class="${baseStyle} text-primary-teal">Confirmed</span>`;
+                    actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"><button onclick="adminCancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
-                    statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
+                    statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">Cancelled</span></div>`;
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
+                        actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
                     } else {
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
+                        actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"></td>`;
                     }
                 } else if (g.status === 'Pending') {
-                    statusHtml = `<span class="${baseStyle} text-yellow-500">PENDING</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
+                    statusHtml = `<span class="${baseStyle} text-yellow-500">Pending</span>`;
+                    actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"></td>`;
                 } else {
-                    statusHtml = `<span class="${baseStyle} text-gray-600">${g.status?.toUpperCase() || '-'}</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
+                    statusHtml = `<span class="${baseStyle} text-gray-600">${escapeHtml(g.status || '-')}</span>`;
+                    actionHtml = `<td class="px-4 sm:px-6 py-3.5 align-middle"></td>`;
                 }
 
                 const bookingDateDisplay = g.created_at
@@ -2243,12 +2255,12 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(g.invoice)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(g.userEmail)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${escapeHtml(g.facility)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-500">${escapeHtml(bookingDateDisplay)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4">${statusHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">${escapeHtml(g.invoice)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(g.userEmail)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-600 text-[12px] sm:text-[13px]">${escapeHtml(g.facility)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-500">${escapeHtml(bookingDateDisplay)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(eventDateDisplay)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle">${statusHtml}</td>
                     ${actionHtml}
                 `;
                 container.appendChild(tr);
@@ -3215,33 +3227,33 @@
                 const descSafe = escapeHtml(r.issue_description);
                 const reportDate = formatDisplayDate(r.created_at);
 
-                const baseStyle = "font-bold uppercase inline-block text-[10px]";
+                const baseStyle = "font-semibold inline-block text-[12px] sm:text-[13px]";
                 let statusHtml = '';
                 if (r.status === 'Resolved') {
-                    statusHtml = `<span class="${baseStyle} text-primary-teal">RESOLVED</span>`;
+                    statusHtml = `<span class="${baseStyle} text-primary-teal">Resolved</span>`;
                 } else {
-                    statusHtml = `<span class="${baseStyle} text-yellow-500">PENDING</span>`;
+                    statusHtml = `<span class="${baseStyle} text-yellow-500">Pending</span>`;
                 }
 
-                let proofHtml = `<span class="text-xs text-gray-400">No Image</span>`;
+                let proofHtml = `<span class="text-[12px] sm:text-[13px] text-gray-400">No Image</span>`;
                 if (r.image_proof) {
                     const safeProof = escapeHtml(r.image_proof);
-                    proofHtml = `<button type="button" onclick="openAdminImageLightbox('${safeProof}')" class="text-primary-blue hover:underline text-xs font-medium inline-flex items-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> View</button>`;
+                    proofHtml = `<button type="button" onclick="openAdminImageLightbox('${safeProof}')" class="text-primary-blue hover:underline text-[12px] sm:text-[13px] font-medium inline-flex items-center gap-1"><i data-lucide="image" class="w-4 h-4"></i> View</button>`;
                 }
 
                 const actionHtml = r.status === 'Pending'
-                    ? `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminResolveFullReport(${r.report_id})" class="bg-primary-teal hover:bg-primary-teal-hover text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Resolve</button></td>`
+                    ? `<td class="px-4 sm:px-6 py-3.5 align-middle"><button onclick="adminResolveFullReport(${r.report_id})" class="bg-primary-teal hover:bg-primary-teal-hover text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Resolve</button></td>`
                     : '';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">REP-${r.report_id.toString().padStart(3, '0')}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4">${proofHtml}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4">${statusHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-bold text-primary-blue text-[12px] sm:text-[13px]">REP-${r.report_id.toString().padStart(3, '0')}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-600 text-[12px] sm:text-[13px]">${facilityName}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${escapeHtml(reportDate)}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle">${proofHtml}</td>
+                    <td class="px-4 sm:px-6 py-3.5 align-middle">${statusHtml}</td>
                     ${actionHtml}
                 `;
                 container.appendChild(tr);
@@ -3653,7 +3665,7 @@
                     let peakDay = '-', maxDayCount = 0;
                     for (const [d, c] of Object.entries(stats.days)) { if (c > maxDayCount) { maxDayCount = c; peakDay = d; } }
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3">${stats.type}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-gray-700">${stats.bookings}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.participants}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.users.size}</td><td class="px-3 sm:px-4 py-3 text-xs">${topSlot}</td><td class="px-3 sm:px-4 py-3 text-xs">${peakDay}</td>`;
+                    tr.innerHTML = `<td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-900 text-[12px] sm:text-[13px]">${fName}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${stats.type}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center font-bold text-gray-700 text-[12px] sm:text-[13px]">${stats.bookings}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center text-[12px] sm:text-[13px] text-gray-600">${stats.participants}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center text-[12px] sm:text-[13px] text-gray-600">${stats.users.size}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${topSlot}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${peakDay}</td>`;
                     tbody.appendChild(tr);
                 });
 
@@ -3896,7 +3908,7 @@
                 sorted.forEach(([fName, s]) => {
                     const dateStr = s.latestDate ? formatDisplayDate(s.latestDate) : '-';
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-gray-700">${s.total}</td><td class="px-3 sm:px-4 py-3 text-center">${s.pending}</td><td class="px-3 sm:px-4 py-3 text-center">${s.resolved}</td><td class="px-3 sm:px-4 py-3 text-xs">${dateStr}</td>`;
+                    tr.innerHTML = `<td class="px-4 sm:px-6 py-3.5 align-middle font-medium text-gray-900 text-[12px] sm:text-[13px]">${fName}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center font-bold text-gray-700 text-[12px] sm:text-[13px]">${s.total}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center text-[12px] sm:text-[13px] text-gray-600">${s.pending}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-center text-[12px] sm:text-[13px] text-gray-600">${s.resolved}</td><td class="px-4 sm:px-6 py-3.5 align-middle text-[12px] sm:text-[13px] text-gray-600">${dateStr}</td>`;
                     tbody.appendChild(tr);
                 });
 

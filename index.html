@@ -100,18 +100,17 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row flex-wrap gap-3 mt-6 sm:mt-8 w-full sm:w-auto justify-center px-4 sm:px-0">
+            <div class="grid grid-cols-2 gap-3 mt-6 sm:mt-8 w-full max-w-[360px] sm:max-w-none sm:w-fit px-4 sm:px-0">
                 <a href="LogInPage/LogInPage.html"
-                    class="font-bold text-[15px] py-3 px-10 rounded-full shadow-lg bg-white text-primary-blue hover:bg-gray-50 flex items-center justify-center min-w-[140px] transition-all duration-200 hover:-translate-y-0.5">
+                    class="font-bold text-[15px] py-3 px-8 sm:px-10 rounded-full shadow-lg bg-white text-primary-blue hover:bg-gray-50 flex items-center justify-center min-w-[130px] sm:min-w-[160px] transition-all duration-200 hover:-translate-y-0.5">
                     Login
                 </a>
                 <a href="RegisterPage/RegisterPage.html"
-                    class="font-bold text-[15px] py-3 px-10 rounded-full border-2 border-primary-teal text-white hover:bg-primary-teal hover:border-primary-teal hover:text-white flex items-center justify-center min-w-[140px] transition-all duration-200 box-border hover:-translate-y-0.5">
+                    class="font-bold text-[15px] py-3 px-8 sm:px-10 rounded-full border-2 border-primary-teal text-white hover:bg-primary-teal hover:border-primary-teal hover:text-white flex items-center justify-center min-w-[130px] sm:min-w-[160px] transition-all duration-200 box-border hover:-translate-y-0.5">
                     Register
                 </a>
                 <a href="UserDashboard/UserDashboard.html?guest=1"
-                    class="font-semibold text-[14px] py-3 px-7 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 flex items-center justify-center gap-2 min-w-[160px] transition-all duration-200 hover:-translate-y-0.5">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    class="col-span-2 w-full font-semibold text-[14px] py-3 px-7 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5">
                     Browse as Guest
                 </a>
             </div>
