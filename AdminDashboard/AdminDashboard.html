@@ -395,6 +395,10 @@
                     <div id="page-admin-dashboard" class="p-3 sm:p-6">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -477,6 +481,10 @@
                     <div id="page-manage-bookings" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -571,13 +579,17 @@
                     <div id="page-manage-facilities" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
                                 <span class="text-primary-blue font-medium">Manage Facilities</span>
                             </div>
                             <button onclick="adminAddFacility()"
-                                class="bg-primary-blue hover:bg-blue-900 text-white px-3 sm:px-4 py-2 rounded-md font-medium text-xs transition-colors shadow-sm whitespace-nowrap">
+                                class="bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                                 Add Facility
                             </button>
                         </div>
@@ -637,6 +649,10 @@
                     <div id="page-manage-report" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -880,16 +896,16 @@
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2.5">
                                                 <button type="button" onclick="resetUsageReportFilters()"
-                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+                                                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">
                                                     Reset
                                                 </button>
                                                 <button id="btn-print-report" type="button" onclick="printReport()" disabled
-                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+                                                    class="bg-gray-600 hover:bg-gray-700 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">
+                                                    <i data-lucide="printer" class="w-4 h-4"></i> Print PDF
                                                 </button>
                                                 <button id="btn-generate-report" type="button" onclick="generateFacilityUsageReport()"
-                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-colors shadow-sm flex items-center gap-1.5">
-                                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Generate Report
+                                                    class="bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Generate Report
                                                 </button>
                                                 <span id="report-filter-helper" class="hidden"></span>
                                             </div>
@@ -1028,16 +1044,16 @@
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2.5">
                                                 <button type="button" onclick="resetIssueReportFilters()"
-                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+                                                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">
                                                     Reset
                                                 </button>
                                                 <button id="btn-print-issues" type="button" onclick="printIssuesReport()" disabled
-                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+                                                    class="bg-gray-600 hover:bg-gray-700 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">
+                                                    <i data-lucide="printer" class="w-4 h-4"></i> Print PDF
                                                 </button>
                                                 <button id="btn-generate-issues" type="button" onclick="generateIssuesReport()"
-                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-colors shadow-sm flex items-center gap-1.5">
-                                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Generate Report
+                                                    class="bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Generate Report
                                                 </button>
                                                 <span id="issue-report-helper" class="hidden"></span>
                                             </div>
@@ -1234,13 +1250,17 @@
                     <div id="page-manage-announcement" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-primary-blue hover:bg-gray-100 transition-colors flex-shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
                                 <span class="text-primary-blue font-medium">Manage Announcements</span>
                             </div>
                             <button onclick="adminAddAnnouncement()"
-                                class="bg-primary-blue hover:bg-blue-900 text-white px-3 sm:px-4 py-2 rounded-md font-medium text-xs transition-colors shadow-sm whitespace-nowrap">
+                                class="bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                                 Add Announcement
                             </button>
                         </div>
@@ -1326,11 +1346,11 @@
             <!-- Footer -->
             <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
                 <button onclick="closeCancelModal()"
-                    class="bg-primary-blue hover:bg-blue-900 text-white px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase shadow-sm">
+                    class="bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Back
                 </button>
                 <button id="confirm-cancel-btn"
-                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
+                    class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Confirm Cancel
                 </button>
             </div>
@@ -1380,11 +1400,11 @@
             <div
                 class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <button onclick="closeAnnouncementModal()"
-                    class="bg-red-500 hover:bg-red-600 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase shadow-sm">
+                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Back
                 </button>
                 <button onclick="submitAnnouncement()"
-                    class="bg-primary-blue hover:bg-blue-900 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
+                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Post Announcement
                 </button>
             </div>
@@ -1477,11 +1497,11 @@
             <div
                 class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-shrink-0">
                 <button onclick="closeFacilityModal()"
-                    class="bg-red-500 hover:bg-red-600 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase shadow-sm">
+                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Back
                 </button>
                 <button onclick="submitFacility()"
-                    class="bg-primary-blue hover:bg-blue-900 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
+                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Add Facility
                 </button>
             </div>
@@ -1667,11 +1687,11 @@
             <div
                 class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-shrink-0">
                 <button onclick="closeEditFacilityModal()"
-                    class="bg-red-500 hover:bg-red-600 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase shadow-sm">
+                    class="bg-[#e53e3e] hover:bg-red-600 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Back
                 </button>
                 <button onclick="submitEditFacility()"
-                    class="bg-primary-blue hover:bg-blue-900 text-white w-full sm:w-auto px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
+                    class="bg-[#183e87] hover:bg-blue-900 text-white w-full sm:w-auto px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                     Save Changes
                 </button>
             </div>
@@ -1823,8 +1843,31 @@
 
         // ---- App Shell: show/hide pages ----
         const pages = ['admin-dashboard', 'manage-bookings', 'manage-facilities', 'manage-report', 'manage-announcement'];
+        const adminPageHistory = [];
+        let currentAdminPage = 'admin-dashboard';
 
-        function showPage(pageId, navEl) {
+        function updateAdminBackButtons() {
+            const canGoBack = adminPageHistory.length > 0;
+            document.querySelectorAll('.dashboard-back-btn').forEach(btn => {
+                btn.disabled = !canGoBack;
+                btn.classList.toggle('opacity-35', !canGoBack);
+                btn.classList.toggle('cursor-not-allowed', !canGoBack);
+            });
+        }
+
+        function goBackPage() {
+            if (adminPageHistory.length === 0) return;
+            const prevPage = adminPageHistory.pop();
+            showPage(prevPage, null, { fromBack: true });
+        }
+
+        function showPage(pageId, navEl, options = {}) {
+            if (!options?.fromBack && currentAdminPage && currentAdminPage !== pageId) {
+                adminPageHistory.push(currentAdminPage);
+                if (adminPageHistory.length > 25) adminPageHistory.shift();
+            }
+            currentAdminPage = pageId;
+
             pages.forEach(p => {
                 const el = document.getElementById('page-' + p);
                 if (el) el.classList.add('hidden');
@@ -1859,6 +1902,8 @@
             } else if (pageId === 'manage-announcement') {
                 fetchAdminAnnouncements();
             }
+            updateAdminBackButtons();
+            lucide.createIcons();
         }
 
         // ---- Dashboard Summary Pagination State ----
@@ -1921,7 +1966,7 @@
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${reportIdFmt}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
                 `;
@@ -2002,7 +2047,7 @@
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(b.invoice_number || '-')}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${userEmail}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-primary-teal font-medium">${facilityName}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 font-medium">${facilityName}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
                 `;
@@ -2174,12 +2219,12 @@
                     actionHtml = ''; // No action for passed
                 } else if (g.status === 'Confirmed') {
                     statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminCancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1.5 rounded text-xs font-semibold transition-all">Cancel</button></td>`;
+                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminCancelBooking('${g.invoice}')" class="bg-[#e53e3e] hover:bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
                     statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1.5 rounded text-xs font-semibold transition-all shadow-sm">Reason</button></td>`;
+                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Reason</button></td>`;
                     } else {
                         actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
                     }
@@ -2200,7 +2245,7 @@
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(g.invoice)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(g.userEmail)}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${escapeHtml(g.facility)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${escapeHtml(g.facility)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-500">${escapeHtml(bookingDateDisplay)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4">${statusHtml}</td>
@@ -2404,13 +2449,13 @@
                     </div>
 
                     <!-- Right: Button -->
-                    <div class="w-full md:w-32 flex-shrink-0 flex flex-row md:flex-col gap-2.5 mt-4 md:mt-0 items-stretch">
+                    <div class="w-full md:w-36 flex-shrink-0 flex flex-row md:flex-col gap-2.5 mt-4 md:mt-0 items-stretch">
                         <button onclick="adminEditFacility(${f.facility_id})" 
-                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                                class="w-full bg-[#183e87] hover:bg-blue-900 text-white px-6 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                             Edit
                         </button>
                         <button onclick="adminDeleteFacility(${f.facility_id}, '${facName.replace(/'/g, '&#39;')}')" 
-                                class="w-full bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                                class="w-full bg-[#e53e3e] hover:bg-red-600 text-white px-6 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                             Delete
                         </button>
                     </div>
@@ -3185,14 +3230,14 @@
                 }
 
                 const actionHtml = r.status === 'Pending'
-                    ? `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminResolveFullReport(${r.report_id})" class="bg-primary-teal hover:bg-teal-700 text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors shadow-sm">Resolve</button></td>`
+                    ? `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminResolveFullReport(${r.report_id})" class="bg-primary-teal hover:bg-primary-teal-hover text-white px-6 sm:px-8 py-2.5 rounded text-[12px] sm:text-[13px] font-bold transition-all shadow-sm whitespace-nowrap">Resolve</button></td>`
                     : '';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">REP-${r.report_id.toString().padStart(3, '0')}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-gray-600 text-xs">${facilityName}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4">${proofHtml}</td>
@@ -3579,7 +3624,7 @@
                         </div>
                         <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
                             <p class="text-[11px] font-medium text-gray-500">Total Participants</p>
-                            <p class="text-xl font-bold text-primary-teal mt-1 tabular-nums">${totalParticipantsAll}</p>
+                            <p class="text-xl font-bold text-primary-blue mt-1 tabular-nums">${totalParticipantsAll}</p>
                         </div>
                         <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
                             <p class="text-[11px] font-medium text-gray-500">Unique Users</p>
@@ -3608,7 +3653,7 @@
                     let peakDay = '-', maxDayCount = 0;
                     for (const [d, c] of Object.entries(stats.days)) { if (c > maxDayCount) { maxDayCount = c; peakDay = d; } }
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3">${stats.type}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-primary-teal">${stats.bookings}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.participants}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.users.size}</td><td class="px-3 sm:px-4 py-3 text-xs">${topSlot}</td><td class="px-3 sm:px-4 py-3 text-xs">${peakDay}</td>`;
+                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3">${stats.type}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-gray-700">${stats.bookings}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.participants}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.users.size}</td><td class="px-3 sm:px-4 py-3 text-xs">${topSlot}</td><td class="px-3 sm:px-4 py-3 text-xs">${peakDay}</td>`;
                     tbody.appendChild(tr);
                 });
 
@@ -3851,7 +3896,7 @@
                 sorted.forEach(([fName, s]) => {
                     const dateStr = s.latestDate ? formatDisplayDate(s.latestDate) : '-';
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-primary-teal">${s.total}</td><td class="px-3 sm:px-4 py-3 text-center">${s.pending}</td><td class="px-3 sm:px-4 py-3 text-center">${s.resolved}</td><td class="px-3 sm:px-4 py-3 text-xs">${dateStr}</td>`;
+                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-gray-700">${s.total}</td><td class="px-3 sm:px-4 py-3 text-center">${s.pending}</td><td class="px-3 sm:px-4 py-3 text-center">${s.resolved}</td><td class="px-3 sm:px-4 py-3 text-xs">${dateStr}</td>`;
                     tbody.appendChild(tr);
                 });
 
@@ -4136,13 +4181,13 @@
                     ${imageHtml}
 
                     <!-- Right: Buttons -->
-                    <div class="w-full md:w-28 flex-shrink-0 flex flex-row md:flex-col gap-2.5 md:self-center items-stretch">
+                    <div class="w-full md:w-36 flex-shrink-0 flex flex-row md:flex-col gap-2.5 md:self-center items-stretch">
                         <button onclick="adminEditAnnouncement(${a.announcement_id})" 
-                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                                class="w-full bg-[#183e87] hover:bg-blue-900 text-white px-6 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                             Edit
                         </button>
                         <button onclick="adminDeleteAnnouncement(${a.announcement_id})" 
-                                class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                                class="w-full bg-[#e53e3e] hover:bg-red-600 text-white px-6 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm">
                             Delete
                         </button>
                     </div>
@@ -4342,6 +4387,7 @@
         fetchRecentReports();
         fetchRecentBookings();
         prefetchAllBadgeData(); // Auto-load badge counts without requiring page navigation
+        updateAdminBackButtons();
 
     </script>
     <!-- PWA Service Worker -->
