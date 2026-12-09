@@ -5,19 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Dashboard</title>
-    <!-- Auth Guard -->
+    <!-- Auth / Guest Guard -->
     <script>
-        const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
-        if (!userId) {
-            window.location.href = '../LogInPage/LogInPage.html';
-        }
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const wantsGuest = params.get('guest') === '1' || sessionStorage.getItem('guest_mode') === '1';
+            const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+
+            if (token && userId) {
+                sessionStorage.removeItem('guest_mode');
+            } else if (wantsGuest) {
+                sessionStorage.setItem('guest_mode', '1');
+            } else {
+                window.location.href = '../LogInPage/LogInPage.html';
+            }
+        })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <script src="../js/supabaseClient.js?v=2"></script>
+    <script src="../js/supabaseClient.js?v=3"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -301,7 +310,7 @@
         <div class="flex flex-1 overflow-hidden">
 
             <!-- ===== LEFT SIDEBAR ===== -->
-            <aside id="sidebar" class="flex flex-col bg-white border-r border-gray-100 overflow-hidden"
+            <aside id="sidebar" class="flex flex-col bg-white border-r border-gray-100 overflow-y-auto"
                 style="width:260px;">
 
                 <!-- Quick Search -->
@@ -311,7 +320,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </div>
-                        <input type="text" id="sidebar-search" placeholder="Quick Search" oninput="filterSidebar()"
+                        <input type="text" id="sidebar-search" placeholder="Filter menu..." oninput="filterSidebar()"
                             class="w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-md pl-9 pr-3 py-2 outline-none focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
                     </div>
                 </div>
@@ -332,14 +341,14 @@
                         onclick="showPage('search', this)">
                         <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
-                        <span class="text-sm font-medium">Book a Facility</span>
+                        <span class="text-sm font-medium">Book Facility</span>
                     </a>
                     <a href="#" data-nav="report"
                         class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
                         onclick="showPage('report', this)">
                         <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
-                        <span class="text-sm font-medium">Report</span>
+                        <span class="text-sm font-medium">Issue Reports</span>
                         <span id="badge-user-report"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
@@ -348,79 +357,80 @@
                         onclick="showPage('announcement', this)">
                         <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="megaphone" class="w-4 h-4 flex-shrink-0"></i>
-                        <span class="text-sm font-medium">Announcement</span>
+                        <span class="text-sm font-medium">Announcements</span>
                         <span id="badge-announcement"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                 </nav>
 
-                <div class="flex-1"></div>
+                <div class="flex-1 min-h-[12px]"></div>
 
-                <!-- Filter Box -->
-                <div class="p-4 border-t border-gray-100 flex flex-col gap-4 pb-16">
+                <!-- Facility Filter Box -->
+                <div class="p-4 border-t border-gray-100 flex flex-col gap-3.5 pb-6 flex-shrink-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-bold text-primary-blue uppercase tracking-wider leading-tight">Filter Facilities</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Narrow down courts &amp; fields</p>
+                        </div>
+                        <button type="button" onclick="resetFacilityFilters()"
+                            class="text-[11px] font-medium text-primary-teal hover:underline">Reset</button>
+                    </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">MAX
-                            CAPACITY</label>
-                        <div class="flex items-center gap-4 mt-0.5">
-                            <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
-                                <input type="radio" name="filter-cap-mode" value="" checked
-                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';"
-                                    class="accent-[#009ca6] w-4 h-4">
-                                All
+                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Capacity</label>
+                        <div class="grid grid-cols-3 gap-0.5 bg-gray-100 p-0.5 rounded-md" role="radiogroup" aria-label="Facility capacity filter">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="filter-cap-mode" value="" checked class="sr-only peer"
+                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
+                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">All</span>
                             </label>
-                            <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
-                                <input type="radio" name="filter-cap-mode" value="no-limit"
-                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';"
-                                    class="accent-[#009ca6] w-4 h-4">
-                                No Limit
+                            <label class="cursor-pointer">
+                                <input type="radio" name="filter-cap-mode" value="no-limit" class="sr-only peer"
+                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
+                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">No Limit</span>
                             </label>
-                            <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
-                                <input type="radio" name="filter-cap-mode" value="set-limit"
-                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.remove('hidden');"
-                                    class="accent-[#009ca6] w-4 h-4">
-                                Set Limit
+                            <label class="cursor-pointer">
+                                <input type="radio" name="filter-cap-mode" value="set-limit" class="sr-only peer"
+                                    onchange="document.getElementById('filter-cap-limit-wrapper').classList.remove('hidden');">
+                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">Custom</span>
                             </label>
                         </div>
                         <div id="filter-cap-limit-wrapper" class="hidden mt-1">
-                            <input id="filter-max-capacity" type="number" min="1" placeholder="Enter max capacity"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-3 py-2 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
+                            <input id="filter-max-capacity" type="number" min="1" placeholder="Max participants (e.g. 15)"
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-md px-3 py-2 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
                         </div>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">STATUS</label>
+                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Status</label>
                         <div class="relative">
                             <select id="filter-status"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
-                                <option value="" selected hidden></option>
-                                <option value="">All Status</option>
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
+                                <option value="">All Statuses</option>
                                 <option value="Available">Available</option>
                                 <option value="In Maintenance">In Maintenance</option>
                             </select>
                             <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                             </div>
                         </div>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">FACILITY
-                            CATEGORY</label>
+                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Category</label>
                         <div class="relative">
                             <select id="filter-category"
-                                class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
-                                <option value="" selected hidden></option>
-                                <option value="">All Facilities</option>
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
+                                <option value="">All Categories</option>
                                 <option value="Indoor">Indoor</option>
                                 <option value="Outdoor">Outdoor</option>
                             </select>
                             <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                             </div>
                         </div>
                     </div>
                     <button type="button"
                         onclick="showPage('search', document.querySelector('[data-nav=search]')); applyFilters();"
-                        class="w-full bg-primary-blue hover:bg-blue-900 text-white font-semibold text-sm py-2 rounded-md transition-colors">
-                        Search
+                        class="w-full bg-primary-blue hover:bg-blue-900 text-white font-semibold text-xs py-2 rounded-md transition-colors">
+                        Apply Filters
                     </button>
                 </div>
             </aside>
@@ -437,12 +447,12 @@
                         aria-label="Toggle navigation">
                         <i data-lucide="menu" class="w-6 h-6"></i>
                     </button>
-                    <span class="text-white font-semibold text-[12px] sm:text-[15px] truncate mr-auto">UMPSA Pekan -
+                    <span id="topbar-title" class="text-white font-semibold text-[12px] sm:text-[15px] truncate mr-auto">UMPSA Pekan -
                         SFBS </span>
-                    <div class="relative group flex items-center gap-3 cursor-pointer">
-                        <span
+                    <div id="user-profile-menu" class="relative group flex items-center gap-3 cursor-pointer">
+                        <span id="user-email-display"
                             class="text-white/90 text-sm font-medium hidden sm:block">studentuser@adab.umpsa.edu.my</span>
-                        <div
+                        <div id="user-avatar-badge"
                             class="w-8 h-8 rounded-full bg-green-500 border-2 border-white/30 flex items-center justify-center text-white text-sm font-bold shadow">
                             S</div>
                         <div class="absolute right-0 top-full h-3 w-48"></div>
@@ -454,6 +464,24 @@
                                 Logout
                             </button>
                         </div>
+                    </div>
+                    <div id="guest-topbar-controls" class="hidden flex items-center gap-2 flex-shrink-0">
+                        <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-medium">
+                            <i data-lucide="eye" class="w-3 h-3"></i> Guest View
+                        </span>
+                        <a href="../LogInPage/LogInPage.html"
+                            class="px-3 py-1.5 rounded-full bg-white text-primary-blue hover:bg-gray-100 text-xs font-bold transition-colors shadow-sm whitespace-nowrap">
+                            Login
+                        </a>
+                        <a href="../RegisterPage/RegisterPage.html"
+                            class="hidden sm:inline-block px-3 py-1.5 rounded-full border border-white/50 text-white hover:bg-white/15 text-xs font-semibold transition-colors whitespace-nowrap">
+                            Register
+                        </a>
+                        <a href="../index.html" onclick="exitGuestMode()"
+                            class="px-2.5 py-1.5 rounded-md text-white/85 hover:text-white hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap"
+                            title="Back to Landing Page">
+                            Home
+                        </a>
                     </div>
                 </div>
 
@@ -562,16 +590,26 @@
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
-                                <span class="text-primary-blue font-medium">Search</span>
+                                <span id="search-breadcrumb-label" class="text-primary-blue font-medium">Book Facility</span>
                             </div>
+                        </div>
+
+                        <div id="guest-mode-banner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-primary-blue px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4 flex-shrink-0 text-primary-teal"></i>
+                                <span><strong>Browsing as Guest (read-only).</strong> Inspect facility schedules below, or log in with your UMPSA account to book facilities or submit reports.</span>
+                            </div>
+                            <a href="../LogInPage/LogInPage.html" class="self-start sm:self-auto bg-primary-blue hover:bg-blue-900 text-white px-3.5 py-1.5 rounded-md font-semibold text-xs whitespace-nowrap transition-colors">
+                                Login to Book
+                            </a>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
                             <!-- Facilities Tab (Matches Bookings Tab Color) -->
                             <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
-                                <button
+                                <button id="search-main-tab-label"
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl">
-                                    Facilities
+                                    Available Facilities
                                 </button>
                             </div>
 
@@ -616,19 +654,48 @@
                         </div>
                     </div>
 
-                    <!-- ===================== PAGE: BOOKING FORM ===================== -->
+                    <!-- ===================== PAGE: BOOKING FORM / FACILITY AVAILABILITY ===================== -->
                     <div id="page-booking-form" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
-                                <span class="text-primary-blue font-medium">Booking</span>
+                                <span id="booking-breadcrumb-label" class="text-primary-blue font-medium">Booking</span>
+                            </div>
+                        </div>
+
+                        <!-- Guest Mode Read-Only Facility Summary Card -->
+                        <div id="guest-facility-header" class="hidden bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary-blue text-[11px] font-semibold">Read-Only Preview</span>
+                                        <span id="guest-fac-status" class="text-xs font-semibold text-primary-teal"></span>
+                                    </div>
+                                    <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-1.5">
+                                        <span id="guest-fac-location" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-category" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-capacity" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-current" class="flex items-center gap-1"></span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                                    <button type="button" onclick="showPage('search')"
+                                        class="px-4 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+                                        Back to Facilities
+                                    </button>
+                                    <a id="guest-login-to-book-link" href="../LogInPage/LogInPage.html"
+                                        class="px-4 py-2 bg-primary-blue hover:bg-blue-900 text-white rounded-md text-xs font-semibold transition-colors shadow-sm">
+                                        Login to Book
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Main Booking Form Card -->
-                        <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-8 mb-4 sm:mb-6">
+                        <div id="booking-form-card" class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-8 mb-4 sm:mb-6">
                             <div class="flex items-center justify-between mb-4 sm:mb-8">
                                 <h2 id="booking-title" class="text-primary-blue font-bold text-base sm:text-lg">Reserve Facility</h2>
                                 <button type="button" onclick="predictCrowd()" class="shrink-0 text-[10px] sm:text-xs text-primary-blue border border-primary-blue hover:bg-primary-blue hover:text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full flex items-center transition-colors font-medium shadow-sm bg-white whitespace-nowrap">
@@ -654,7 +721,7 @@
                                         <label
                                             class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Start
                                             Date*</label>
-                                        <input id="booking-start-date" type="date" required
+                                        <input id="booking-start-date" type="date" required placeholder="Select start date"
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
                                     </div>
                                     <div>
@@ -672,13 +739,12 @@
                                             <option value="02:30 pm">02:30 pm</option>
                                             <option value="04:00 pm">04:00 pm</option>
                                             <option value="05:30 pm">05:30 pm</option>
-                                            <option value="07:00 pm">07:00 pm</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label
                                             class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">Event*</label>
-                                        <textarea id="booking-event" rows="4" required
+                                        <textarea id="booking-event" rows="4" required placeholder="e.g. Friendly match, club training..."
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all resize-none"></textarea>
                                     </div>
                                 </div>
@@ -689,7 +755,7 @@
                                         <label
                                             class="block text-[11px] font-bold text-primary-blue mb-1.5 uppercase">End
                                             Date*</label>
-                                        <input id="booking-end-date" type="date" required
+                                        <input id="booking-end-date" type="date" required placeholder="Select end date"
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
                                     </div>
                                     <div>
@@ -699,7 +765,6 @@
                                         <select id="booking-end-time" required
                                             class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-teal transition-all">
                                             <option value="" disabled selected>Select end time</option>
-                                            <option value="07:00 am">07:00 am</option>
                                             <option value="08:30 am">08:30 am</option>
                                             <option value="10:00 am">10:00 am</option>
                                             <option value="11:30 am">11:30 am</option>
@@ -707,7 +772,6 @@
                                             <option value="02:30 pm">02:30 pm</option>
                                             <option value="04:00 pm">04:00 pm</option>
                                             <option value="05:30 pm">05:30 pm</option>
-                                            <option value="07:00 pm">07:00 pm</option>
                                         </select>
                                     </div>
                                     <div>
@@ -968,7 +1032,7 @@
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
-                                <span class="text-primary-blue font-medium">Report</span>
+                                <span class="text-primary-blue font-medium">Issue Reports</span>
                             </div>
                         </div>
 
@@ -978,7 +1042,7 @@
                             <div class="flex border-b border-gray-100 rounded-t-xl overflow-hidden">
                                 <button
                                     class="main-tab active px-4 sm:px-8 py-3 sm:py-3.5 text-sm font-medium text-gray-500 rounded-tl-xl cursor-default">
-                                    Report
+                                    Issue Reports
                                 </button>
                             </div>
 
@@ -1151,7 +1215,7 @@
 
     <!-- View Reason Modal -->
     <div id="view-reason-modal" class="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-xl shadow-lg w-[400px] overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden flex flex-col">
             <div class="p-6">
                 <div class="flex items-center gap-3 text-yellow-500 mb-4">
                     <i data-lucide="info" class="w-6 h-6"></i>
@@ -1166,6 +1230,19 @@
                         class="px-5 py-2 text-sm font-medium text-white bg-primary-blue hover:bg-blue-900 rounded-md transition-colors shadow-sm">Close</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="image-lightbox-modal" onclick="closeImageLightbox()"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 hidden">
+        <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeImageLightbox()" aria-label="Close image preview"
+                class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white rounded-full p-2 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <img id="image-lightbox-img" src="" alt="Full announcement poster"
+                class="max-h-[82dvh] w-auto max-w-full rounded-lg shadow-2xl object-contain bg-white">
         </div>
     </div>
     <!-- Reusable Confirm Modal -->
@@ -1229,18 +1306,67 @@
             setTimeout(() => { toast.style.animation = 'toastOut .3s ease forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
-        // ---- Auth Check ----
-        const currentUser = {
-            id: sessionStorage.getItem('user_id') || localStorage.getItem('user_id'),
-            email: sessionStorage.getItem('user_email') || localStorage.getItem('user_email'),
-            role: sessionStorage.getItem('user_role') || localStorage.getItem('user_role')
+        // ---- Auth & Guest Mode Check ----
+        const storedSession = getStoredSession();
+        const urlParamsInit = new URLSearchParams(window.location.search);
+        const isGuestMode = !(storedSession && storedSession.accountType === 'user') &&
+            (urlParamsInit.get('guest') === '1' || sessionStorage.getItem('guest_mode') === '1');
+
+        const currentUser = (!isGuestMode && storedSession && storedSession.accountType === 'user')
+            ? storedSession
+            : { id: null, email: 'Guest', role: 'guest', accountType: 'guest' };
+
+        window.exitGuestMode = function () {
+            sessionStorage.removeItem('guest_mode');
         };
 
-        if (!currentUser.id) {
+        function setupGuestModeUI() {
+            document.title = 'UMPSA Pekan Facilities (Guest)';
+            document.getElementById('page-dashboard')?.classList.add('hidden');
+            document.getElementById('page-report')?.classList.add('hidden');
+            document.querySelector('.nav-link[data-nav="dashboard"]')?.classList.add('hidden');
+            document.querySelector('.nav-link[data-nav="report"]')?.classList.add('hidden');
+
+            const facNavSpan = document.querySelector('.nav-link[data-nav="search"] span');
+            if (facNavSpan) facNavSpan.textContent = 'Facilities';
+
+            const searchBc = document.getElementById('search-breadcrumb-label');
+            if (searchBc) searchBc.textContent = 'Facilities';
+            const searchTab = document.getElementById('search-main-tab-label');
+            if (searchTab) searchTab.textContent = 'All Facilities';
+
+            const pushBtn = document.getElementById('enablePushBtn');
+            if (pushBtn) pushBtn.classList.add('hidden');
+
+            document.getElementById('badge-announcement')?.classList.add('hidden');
+            document.getElementById('user-profile-menu')?.classList.add('hidden');
+            document.getElementById('guest-topbar-controls')?.classList.remove('hidden');
+            document.getElementById('guest-mode-banner')?.classList.remove('hidden');
+            document.getElementById('booking-form-card')?.classList.add('hidden');
+            document.getElementById('guest-facility-header')?.classList.remove('hidden');
+        }
+
+        async function verifyActiveUserSession() {
+            try {
+                const res = await api.get('/api/auth/me', { redirectOn401: true });
+                if (!res.authenticated || res.account.accountType !== 'user') {
+                    clearAuthSession();
+                    window.location.href = '../LogInPage/LogInPage.html';
+                }
+            } catch {
+                clearAuthSession();
+                window.location.href = '../LogInPage/LogInPage.html';
+            }
+        }
+
+        if (isGuestMode) {
+            sessionStorage.setItem('guest_mode', '1');
+            setupGuestModeUI();
+        } else if (!currentUser.id) {
             window.location.href = '../LogInPage/LogInPage.html';
         } else {
-            document.querySelector('.text-white\\/90').textContent = currentUser.email;
-            document.querySelector('.w-8.h-8.rounded-full').textContent = currentUser.email.charAt(0).toUpperCase();
+            document.getElementById('user-email-display').textContent = currentUser.email;
+            document.getElementById('user-avatar-badge').textContent = currentUser.email.charAt(0).toUpperCase();
         }
 
 
@@ -1248,6 +1374,10 @@
         const pages = ['dashboard', 'search', 'report', 'announcement', 'booking-form', 'book-now-summary', 'confirm-booking'];
 
         function showPage(pageId, extra) {
+            if (isGuestMode && ['dashboard', 'report', 'book-now-summary', 'confirm-booking'].includes(pageId)) {
+                pageId = 'search';
+            }
+
             pages.forEach(p => {
                 const el = document.getElementById('page-' + p);
                 if (el) el.classList.add('hidden');
@@ -1268,16 +1398,14 @@
                 'announcement': 'announcement'
             };
             const navKey = navMap[pageId] || pageId;
-            // Use data-nav attribute for reliable lookup
             const sidebarBtn = document.querySelector(`.nav-link[data-nav="${navKey}"]`);
             if (sidebarBtn) sidebarBtn.classList.add('active');
 
             // Close sidebar on mobile nav
             if (window.innerWidth < 1024) closeSidebar();
 
-            if (pageId === 'dashboard') {
+            if (!isGuestMode && pageId === 'dashboard') {
                 fetchBookings().then(() => {
-                    // Only mark cancelled as seen if specifically on cancelled tab
                     if (currentSubTab === 'cancelled') {
                         localStorage.setItem('user_last_seen_cancelled_' + currentUser.id, new Date().toISOString());
                         updateUserBadges();
@@ -1285,16 +1413,14 @@
                 });
             }
             if (pageId === 'search') fetchFacilities();
-            if (pageId === 'announcement') {
-                // Mark all announcements as seen: store highest announcement_id
+            if (!isGuestMode && pageId === 'announcement') {
                 const maxId = allUserAnnouncements.length > 0
                     ? Math.max(...allUserAnnouncements.map(a => a.announcement_id))
                     : 0;
                 localStorage.setItem('user_max_seen_announcement_' + currentUser.id, maxId);
                 updateUserBadges();
             }
-            if (pageId === 'report') {
-                // Mark resolved reports count as seen when user opens Report page
+            if (!isGuestMode && pageId === 'report') {
                 const resolvedCount = allMyReports.filter(r => r.status === 'Resolved').length;
                 localStorage.setItem('user_seen_resolved_count_' + currentUser.id, resolvedCount);
                 updateUserBadges();
@@ -1304,45 +1430,60 @@
                 const facility = allFacilities.find(f => f.facility_id == extra);
                 if (facility) {
                     selectedFacility = facility;
-                    document.getElementById('booking-title').textContent = `Reserve ${facility.name}`;
-
-                    // --- Full form reset ---
-                    document.getElementById('ai-prediction-box')?.classList.add('hidden');
-                    const predictionContent = document.getElementById('ai-prediction-content');
-                    if (predictionContent) predictionContent.innerHTML = 'Analyzing historical booking data...';
-
                     selectionStart = null;
                     selectionEnd = null;
                     currentWeekMonday = getMondayOfWeek(new Date());
                     selectedMonth = null;
-                    bookingData = {}; // Clear stale booking data
+                    bookingData = {};
 
-                    // Clear text/number inputs
-                    const eventInput = document.getElementById('booking-event');
-                    if (eventInput) eventInput.value = '';
-                    const participantsInput = document.getElementById('booking-participants');
-                    if (participantsInput) participantsInput.value = '';
+                    const bookingBc = document.getElementById('booking-breadcrumb-label');
+                    if (isGuestMode) {
+                        if (bookingBc) bookingBc.textContent = `${facility.name} Availability`;
+                        document.getElementById('booking-form-card')?.classList.add('hidden');
+                        document.getElementById('guest-facility-header')?.classList.remove('hidden');
+                        document.getElementById('guest-fac-name').textContent = facility.name;
+                        const statusEl = document.getElementById('guest-fac-status');
+                        statusEl.textContent = facility.status;
+                        statusEl.className = `text-xs font-semibold ${facility.status === 'Available' ? 'text-primary-teal' : 'text-yellow-600'}`;
+                        document.getElementById('guest-fac-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 opacity-70"></i> ${escapeHtml(facility.location)}`;
+                        document.getElementById('guest-fac-category').innerHTML = `<i data-lucide="grid" class="w-3.5 h-3.5 opacity-70"></i> ${escapeHtml(facility.type)}`;
+                        document.getElementById('guest-fac-capacity').innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5 opacity-70"></i> ${facility.max_capacity != null ? facility.max_capacity + ' max' : 'No Limit'}`;
+                        document.getElementById('guest-fac-current').innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5 opacity-70"></i> Currently Using: ${facility.current_capacity || 0} person`;
+                        const loginLink = document.getElementById('guest-login-to-book-link');
+                        if (loginLink) loginLink.href = `../LogInPage/LogInPage.html?redirect_facility=${facility.facility_id}`;
+                    } else {
+                        if (bookingBc) bookingBc.textContent = 'Booking';
+                        document.getElementById('booking-form-card')?.classList.remove('hidden');
+                        document.getElementById('guest-facility-header')?.classList.add('hidden');
+                        document.getElementById('booking-title').textContent = `Reserve ${facility.name}`;
 
-                    // Reset time selects to first option
-                    const startTimeEl = document.getElementById('booking-start-time');
-                    if (startTimeEl) startTimeEl.selectedIndex = 0;
-                    const endTimeEl = document.getElementById('booking-end-time');
-                    if (endTimeEl) endTimeEl.selectedIndex = 0;
+                        document.getElementById('ai-prediction-box')?.classList.add('hidden');
+                        const predictionContent = document.getElementById('ai-prediction-content');
+                        if (predictionContent) predictionContent.innerHTML = 'Analyzing historical booking data...';
 
-                    // Set default dates to today
-                    const today = new Date().toLocaleDateString('en-CA');
-                    document.querySelectorAll('#page-booking-form input[type="date"]').forEach(input => {
-                        input.value = today;
-                        input.min = today;
-                        if (input._flatpickr) {
-                            input._flatpickr.set('minDate', today);
-                            input._flatpickr.setDate(today, false);
+                        const eventInput = document.getElementById('booking-event');
+                        if (eventInput) eventInput.value = '';
+                        const participantsInput = document.getElementById('booking-participants');
+                        if (participantsInput) participantsInput.value = '';
+
+                        const startTimeEl = document.getElementById('booking-start-time');
+                        if (startTimeEl) startTimeEl.selectedIndex = 0;
+                        const endTimeEl = document.getElementById('booking-end-time');
+                        if (endTimeEl) endTimeEl.selectedIndex = 0;
+
+                        const today = new Date().toLocaleDateString('en-CA');
+                        document.querySelectorAll('#page-booking-form input[type="date"]').forEach(input => {
+                            input.value = today;
+                            input.min = today;
+                            if (input._flatpickr) {
+                                input._flatpickr.set('minDate', today);
+                                input._flatpickr.setDate(today, false);
+                            }
+                        });
+
+                        if (participantsInput) {
+                            participantsInput.placeholder = facility.max_capacity != null ? `Max ${facility.max_capacity}` : 'No limit';
                         }
-                    });
-
-                    // Set max participants placeholder
-                    if (participantsInput) {
-                        participantsInput.placeholder = facility.max_capacity != null ? `Max ${facility.max_capacity}` : 'No limit';
                     }
 
                     renderAvailability(extra);
@@ -1428,22 +1569,22 @@
                 if (dateLabels[i]) dateLabels[i].textContent = dayStr;
             }
 
-            // Fetch Real Data from Supabase
-            const { data: bookings, error: bError } = await db
-                .from('Booking')
-                .select('date, end_date, time_slot')
-                .eq('facility_id', facilityId)
-                .eq('status', 'Confirmed');
-
-            const { data: closures, error: cError } = await db
-                .from('Facility_Closure')
-                .select('date, time_slot')
-                .eq('facility_id', facilityId)
-                .gte('date', toLocalDateStr(monday))
-                .lte('date', toLocalDateStr(sunday));
-
-            if (bError || cError) {
-                console.error('Error fetching availability:', bError || cError);
+            // Fetch Real Data from hardened Public Availability API (Zero PII)
+            let bookings = [];
+            let closures = [];
+            try {
+                const avail = await api.get(
+                    `/api/public/facilities/${encodeURIComponent(facilityId)}/availability?from=${encodeURIComponent(toLocalDateStr(monday))}&to=${encodeURIComponent(toLocalDateStr(sunday))}`,
+                    { auth: false }
+                );
+                bookings = avail.bookings || [];
+                closures = avail.closures || [];
+                if (avail.facility && selectedFacility) {
+                    selectedFacility.status = avail.facility.status;
+                    selectedFacility.max_capacity = avail.facility.max_capacity;
+                }
+            } catch (err) {
+                console.error('Error fetching availability:', err);
                 grid.innerHTML = '<div class="p-8 text-center text-xs text-red-500">Failed to load availability.</div>';
                 return;
             }
@@ -1551,8 +1692,12 @@
                             if (isBooked) {
                                 status = 'Booked';
                                 statusClass = 'bg-primary-teal text-white h-full flex items-center justify-center';
+                            } else if (isGuestMode) {
+                                // Strictly read-only in Guest Mode
+                                statusClass = 'text-blue-500 h-full flex items-center justify-center font-medium select-none';
+                                status = 'Available';
                             } else {
-                                // Available - make it interactive
+                                // Available - interactive for authenticated users
                                 statusClass = 'text-blue-400 cursor-pointer hover:bg-blue-50 transition-colors h-full flex items-center justify-center slot-cell';
                                 status = `<div class="w-full h-full flex items-center justify-center" 
                                                data-date="${dateStr}" 
@@ -1610,51 +1755,37 @@
             renderBookings();
         }
 
-        // ---- Supabase: Fetch Bookings ----
+        // ---- API: Fetch Bookings ----
         async function fetchBookings() {
-            if (!currentUser.id) return;
+            if (isGuestMode || !currentUser.id) return;
 
-            const { data, error } = await db
-                .from('Booking')
-                .select(`
-                    booking_id,
-                    num_of_participant,
-                    date,
-                    end_date,
-                    invoice_number,
-                    created_at,
-                    status,
-                    cancel_reason,
-                    Facility ( name )
-                `)
-                .eq('user_id', currentUser.id);
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/user/bookings', { redirectOn401: true });
+                allUserBookings = (payload.bookings || []).map(b => ({
+                    ...b,
+                    Facility: { name: b.facility_name || 'Unknown' }
+                }));
+                if (!localStorage.getItem('user_last_seen_cancelled_' + currentUser.id)) {
+                    localStorage.setItem('user_last_seen_cancelled_' + currentUser.id, new Date().toISOString());
+                }
+                updateUserBadges();
+                renderBookings();
+            } catch (error) {
                 console.error('Error fetching bookings:', error);
-                return;
             }
-
-            allUserBookings = data;
-            // First-time initialization: set timestamp to now so existing
-            // cancelled bookings don't flood badge. Persists across sessions.
-            if (!localStorage.getItem('user_last_seen_cancelled_' + currentUser.id)) {
-                localStorage.setItem('user_last_seen_cancelled_' + currentUser.id, new Date().toISOString());
-            }
-            updateUserBadges();
-            renderBookings();
         }
 
         // ---- User Notification Badges ----
         function updateUserBadges() {
-            // Read last-seen timestamps (per user, per section)
+            if (isGuestMode || !currentUser.id) return;
             const lastSeenCancelled = new Date(localStorage.getItem('user_last_seen_cancelled_' + currentUser.id) || 0);
 
-            // Count admin-cancelled bookings created AFTER last-seen timestamp
+            // Count admin-cancelled bookings cancelled AFTER last-seen timestamp
             const unseenCancelled = allUserBookings.filter(b =>
                 b.status === 'Cancelled' &&
                 b.cancel_reason && b.cancel_reason !== 'null' &&
                 b.cancel_reason !== 'undefined' && b.cancel_reason.trim() !== '' &&
-                new Date(b.created_at) > lastSeenCancelled
+                new Date(b.cancelled_at || b.created_at) > lastSeenCancelled
             ).length;
 
             // Sidebar badge for My Dashboard (cancelled)
@@ -1829,13 +1960,13 @@
                     actionHtml = ''; // No action column for passed
                 } else if (g.status === 'Confirmed') {
                     statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="cancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1 rounded text-[10px] font-bold transition-all uppercase">CANCEL</button></td>`;
+                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="cancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1 rounded text-xs font-semibold transition-all">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
                     statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
 
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-[10px] font-bold transition-all uppercase shadow-sm">REASON</button></td>`;
+                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs font-semibold transition-all shadow-sm">Reason</button></td>`;
                     } else {
                         actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
                     }
@@ -1847,11 +1978,11 @@
                 const row = document.createElement('tr');
                 row.className = 'booking-row hover:bg-gray-50 transition-colors';
                 row.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-[10px] sm:text-xs">${g.invoice}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${g.participants} person</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-[10px] sm:text-xs">${g.facility}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${bookingDate}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${eventDateDisplay}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-[10px] sm:text-xs">${escapeHtml(g.invoice)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(g.participants)} person</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-[10px] sm:text-xs">${escapeHtml(g.facility)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-[10px] sm:text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
                     ${actionHtml}
                 `;
@@ -1865,22 +1996,19 @@
         }
 
         async function cancelBooking(invoice) {
+            if (isGuestMode) return;
             showConfirmModal(
                 'Cancel Booking',
                 `Are you sure you want to cancel booking ${invoice}?`,
                 'Cancel Booking',
                 'bg-red-500 hover:bg-red-600',
                 async () => {
-                    const { error } = await db
-                        .from('Booking')
-                        .update({ status: 'Cancelled' })
-                        .eq('invoice_number', invoice);
-
-                    if (error) {
-                        showToast('Failed to cancel booking: ' + error.message, 'error');
-                    } else {
+                    try {
+                        await api.post(`/api/user/bookings/${encodeURIComponent(invoice)}/cancel`, {}, { redirectOn401: true });
                         showToast('Booking cancelled successfully.', 'success');
-                        fetchBookings(); // Refresh the list
+                        fetchBookings();
+                    } catch (err) {
+                        showToast('Failed to cancel booking: ' + err.message, 'error');
                     }
                 }
             );
@@ -1963,48 +2091,30 @@
         }
 
         async function fetchFacilities() {
-            const { data, error } = await db
-                .from('Facility')
-                .select('*');
+            try {
+                const payload = await api.get('/api/public/facilities', { auth: false });
+                allFacilities = payload.facilities || [];
+                renderFacilities();
 
-            if (error) {
-                console.error('Error fetching facilities:', error);
-                return;
-            }
+                const urlParams = new URLSearchParams(window.location.search);
+                const guestFacilityId = urlParams.get('facility');
+                const openBookingId = urlParams.get('open_booking');
 
-            const today = new Date().toISOString().split('T')[0];
-            const { data: bookings } = await db
-                .from('Booking')
-                .select('facility_id, num_of_participant, time_slot')
-                .eq('status', 'Confirmed')
-                .gte('end_date', today)
-                .lte('date', today);
-
-            const activeCounts = {};
-            if (bookings) {
-                bookings.forEach(b => {
-                    if (isCurrentTimeInSlot(b.time_slot)) {
-                        activeCounts[b.facility_id] = (activeCounts[b.facility_id] || 0) + (b.num_of_participant || 0);
+                if (isGuestMode && guestFacilityId) {
+                    const facility = allFacilities.find(f => f.facility_id == guestFacilityId);
+                    if (facility) {
+                        showPage('booking-form', facility.facility_id);
                     }
-                });
-            }
-
-            allFacilities = data.map(f => ({
-                ...f,
-                current_capacity: activeCounts[f.facility_id] || 0
-            }));
-            renderFacilities();
-
-            // Auto-open booking form if redirected from landing page
-            const urlParams = new URLSearchParams(window.location.search);
-            const openBookingId = urlParams.get('open_booking');
-            if (openBookingId) {
-                const facility = allFacilities.find(f => f.facility_id == openBookingId);
-                if (facility && facility.status !== 'In Maintenance') {
-                    showPage('booking-form', facility.facility_id);
+                    window.history.replaceState({}, document.title, `${window.location.pathname}?guest=1`);
+                } else if (!isGuestMode && openBookingId) {
+                    const facility = allFacilities.find(f => f.facility_id == openBookingId);
+                    if (facility && facility.status !== 'In Maintenance') {
+                        showPage('booking-form', facility.facility_id);
+                    }
+                    window.history.replaceState({}, document.title, window.location.pathname);
                 }
-                // Clean up URL to prevent re-triggering on refresh
-                window.history.replaceState({}, document.title, window.location.pathname);
+            } catch (error) {
+                console.error('Error fetching facilities:', error);
             }
         }
 
@@ -2114,29 +2224,52 @@
                 };
                 const status = statusConfig[f.status] || { color: 'text-gray-500', icon: 'help-circle' };
 
+                const facName = escapeHtml(f.name);
+                const facLocation = escapeHtml(f.location);
+                const facType = escapeHtml(f.type);
+                const facStatus = escapeHtml(f.status);
+                const facImg = escapeHtml(f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image+Available');
+
+                let rightBtnHtml = '';
+                if (isGuestMode) {
+                    rightBtnHtml = `<button onclick="showPage('booking-form', ${f.facility_id})"
+                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-6 py-3 rounded-md font-medium text-sm transition-all shadow-sm whitespace-nowrap">
+                        View Availability
+                    </button>`;
+                } else if (f.status === 'In Maintenance') {
+                    rightBtnHtml = `<button disabled class="w-full md:w-auto bg-gray-300 text-gray-500 cursor-not-allowed px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
+                        Under Maintenance
+                    </button>`;
+                } else {
+                    rightBtnHtml = `<button onclick="showPage('booking-form', ${f.facility_id})" 
+                        class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
+                        Book Now
+                    </button>`;
+                }
+
                 card.innerHTML = `
                     <!-- Left: Image -->
                     <div class="w-full md:w-64 h-40 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden relative border border-gray-100">
-                        <img src="${f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image+Available'}"
-                             alt="${f.name}" 
+                        <img src="${facImg}"
+                             alt="${facName}" 
                              class="absolute inset-0 w-full h-full object-cover">
                     </div>
 
                     <!-- Middle: Info -->
                     <div class="flex-1 flex flex-col gap-3">
-                        <h4 class="text-lg font-bold text-primary-blue">${f.name}</h4>
+                        <h4 class="text-lg font-bold text-primary-blue">${facName}</h4>
                         
                         <div class="flex flex-col gap-2">
                             <!-- Location -->
                             <div class="flex items-center gap-2.5 text-gray-500 text-[13px]">
                                 <i data-lucide="map-pin" class="w-4 h-4 opacity-70"></i>
-                                <span>${f.location}</span>
+                                <span>${facLocation}</span>
                             </div>
                             
                             <!-- Category -->
                             <div class="flex items-center gap-2.5 text-gray-500 text-[13px]">
                                 <i data-lucide="grid" class="w-4 h-4 opacity-70"></i>
-                                <span>Category: ${f.type}</span>
+                                <span>Category: ${facType}</span>
                             </div>
                             
                             <!-- Max Capacity -->
@@ -2154,22 +2287,14 @@
                             <!-- Status -->
                             <div class="flex items-center gap-2.5 text-[13px] ${status.color} font-medium">
                                 <i data-lucide="${status.icon}" class="w-4 h-4"></i>
-                                <span>Status: ${f.status}</span>
+                                <span>Status: ${facStatus}</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Right: Button -->
                     <div class="w-full md:w-auto flex-shrink-0">
-                        ${f.status === 'In Maintenance'
-                        ? `<button disabled class="w-full md:w-auto bg-gray-300 text-gray-500 cursor-not-allowed px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
-                                Under Maintenance
-                               </button>`
-                        : `<button onclick="showPage('booking-form', ${f.facility_id})" 
-                                class="w-full md:w-auto bg-[#183e87] hover:bg-blue-900 text-white px-8 py-3 rounded-md font-medium text-sm transition-all shadow-sm">
-                                Book Now
-                               </button>`
-                    }
+                        ${rightBtnHtml}
                     </div>
                 `;
                 container.appendChild(card);
@@ -2182,10 +2307,7 @@
         }
 
         function handleLogout() {
-            // Only clear auth keys: preserve notification timestamps so badges survive
-            // login/logout cycles on the same browser
-            ['user_id', 'user_email'].forEach(k => localStorage.removeItem(k));
-            sessionStorage.clear();
+            clearAuthSession();
             window.location.href = '../LogInPage/LogInPage.html';
         }
 
@@ -2326,6 +2448,7 @@
         });
 
         function selectSlot(date, index, day, el) {
+            if (isGuestMode) return;
             if (!selectionStart || (selectionStart && selectionEnd)) {
                 // First click or reset
                 selectionStart = { date, index, day };
@@ -2360,11 +2483,15 @@
 
         function updateSelectionForm() {
             if (!selectionStart) return;
+            const startDateInput = document.getElementById('booking-start-date');
+            const endDateInput = document.getElementById('booking-end-date');
 
             if (!selectionEnd) {
                 // Single slot selected (for now)
-                document.getElementById('booking-start-date').value = selectionStart.date;
-                document.getElementById('booking-end-date').value = selectionStart.date;
+                startDateInput.value = selectionStart.date;
+                endDateInput.value = selectionStart.date;
+                if (startDateInput._flatpickr) startDateInput._flatpickr.setDate(selectionStart.date, false);
+                if (endDateInput._flatpickr) endDateInput._flatpickr.setDate(selectionStart.date, false);
                 document.getElementById('booking-start-time').value = slotTimes[selectionStart.index].start;
                 document.getElementById('booking-end-time').value = slotTimes[selectionStart.index].end;
             } else {
@@ -2379,8 +2506,10 @@
                     [start, end] = [end, start];
                 }
 
-                document.getElementById('booking-start-date').value = start.date;
-                document.getElementById('booking-end-date').value = end.date;
+                startDateInput.value = start.date;
+                endDateInput.value = end.date;
+                if (startDateInput._flatpickr) startDateInput._flatpickr.setDate(start.date, false);
+                if (endDateInput._flatpickr) endDateInput._flatpickr.setDate(end.date, false);
                 document.getElementById('booking-start-time').value = slotTimes[start.index].start;
                 document.getElementById('booking-end-time').value = slotTimes[end.index].end;
             }
@@ -2438,6 +2567,10 @@
         }
 
         function proceedToSummary() {
+            if (isGuestMode) {
+                showToast('Please log in to book a facility.', 'warning');
+                return;
+            }
             // Get form values
             const startDate = document.getElementById('booking-start-date').value;
             const endDate = document.getElementById('booking-end-date').value;
@@ -2578,6 +2711,10 @@
         }
 
         async function submitBooking() {
+            if (isGuestMode) {
+                showToast('Please log in to book a facility.', 'warning');
+                return;
+            }
             const btn = document.getElementById('btn-submit-booking');
             btn.disabled = true;
             btn.textContent = 'SUBMITTING...';
@@ -2597,65 +2734,15 @@
                     return;
                 }
 
-                // Check for double booking for ALL slots
-                // We'll fetch all bookings for this facility to check overlaps
-                const { data: existing, error: checkError } = await db
-                    .from('Booking')
-                    .select('date, end_date, time_slot')
-                    .eq('facility_id', selectedFacility.facility_id)
-                    .eq('status', 'Confirmed');
-
-                if (checkError) throw checkError;
-
-                // Also check for closures
-                const { data: closures, error: closureError } = await db
-                    .from('Facility_Closure')
-                    .select('date, time_slot')
-                    .eq('facility_id', selectedFacility.facility_id)
-                    .gte('date', bookingData.startDate)
-                    .lte('date', bookingData.endDate);
-
-                if (closureError) throw closureError;
-
-                const conflicts = slotsToBook.filter(slot => {
-                    const isBooked = existing.some(e => isSlotBooked(slot.date, slot.time_slot, e));
-                    const isClosed = closures.some(c => c.date === slot.date && c.time_slot === slot.time_slot);
-                    return isBooked || isClosed;
-                });
-
-                if (conflicts.length > 0) {
-                    const conflictList = conflicts.slice(0, 3).map(c => `${c.date} ${c.time_slot}`).join('\n');
-                    showToast(`Some slots in your range are unavailable: ${conflictList}${conflicts.length > 3 ? ' ...' : ''}`, 'warning');
-                    btn.disabled = false;
-                    btn.textContent = 'CONFIRM BOOKING';
-                    return;
-                }
-
-                // Single insert
-                const sessionSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-                const dateCode = new Date().toISOString().slice(2, 10).replace(/-/g, ''); // YYMMDD
-                const invoiceNumber = `INV-${dateCode}-${sessionSuffix}`;
-
-                const insertData = {
-                    user_id: currentUser.id,
-                    facility_id: selectedFacility.facility_id,
-                    date: bookingData.startDate,
-                    end_date: bookingData.endDate,
-                    time_slot: `${bookingData.startTime} - ${bookingData.endTime}`,
-                    num_of_participant: parseInt(bookingData.participants),
+                await api.post('/api/user/bookings', {
+                    facilityId: selectedFacility.facility_id,
+                    startDate: bookingData.startDate,
+                    endDate: bookingData.endDate,
+                    startTime: bookingData.startTime,
+                    endTime: bookingData.endTime,
                     purpose: bookingData.event,
-                    status: 'Confirmed',
-                    invoice_number: invoiceNumber
-                };
-
-                const { error } = await db.from('Booking').insert([insertData]);
-
-                if (error) throw error;
-
-                // Notify all admins of new booking
-                db.functions.invoke('send-push-notification', {
-                    body: { target: 'all_admins', payload: { title: 'New Booking', body: 'A user has submitted a new facility booking.' } }
-                }).catch(e => console.error('Push error:', e));
+                    participants: parseInt(bookingData.participants, 10),
+                }, { redirectOn401: true });
 
                 showToast('Booking successful!', 'success');
 
@@ -2664,12 +2751,14 @@
                 bookingData = {};
                 selectionStart = null;
                 selectionEnd = null;
+                btn.disabled = false;
+                btn.textContent = 'CONFIRM BOOKING';
 
-                fetchBookings(); // Refresh booking list
+                fetchBookings();
                 showPage('dashboard');
             } catch (err) {
                 console.error('Booking error:', err);
-                showToast('Failed to submit booking: ' + err.message, 'error');
+                showToast(err.message || 'Failed to submit booking.', err.status === 409 ? 'warning' : 'error');
                 btn.disabled = false;
                 btn.textContent = 'CONFIRM BOOKING';
             }
@@ -2690,7 +2779,7 @@
         }
 
         async function submitReport(btn) {
-            if (!currentUser.id) { showToast('Please login first.', 'warning'); return; }
+            if (isGuestMode || !currentUser.id) { showToast('Please login first.', 'warning'); return; }
 
             const facilityId = document.getElementById('report-facility').value;
             const desc = document.getElementById('report-desc').value.trim();
@@ -2707,49 +2796,20 @@
             lucide.createIcons();
 
             try {
-                // 1. Upload Image to Supabase Storage
-                const fileExt = file.name.split('.').pop();
+                const fileExt = file.name.split('.').pop().toLowerCase();
                 const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
                 const filePath = `${currentUser.id}/${fileName}`;
 
-                const { data: uploadData, error: uploadError } = await db.storage
-                    .from('reports')
-                    .upload(filePath, file);
-
-                if (uploadError) throw uploadError;
-
-                // 2. Get Public URL
-                const { data: { publicUrl } } = db.storage
-                    .from('reports')
-                    .getPublicUrl(filePath);
-
-                // 3. Insert into Report Table
-                const { error: insertError } = await db.from('Report').insert([{
-                    user_id: currentUser.id,
-                    facility_id: facilityId,
-                    issue_description: desc,
-                    image_proof: publicUrl,
-                    status: 'Pending'
-                }]);
-
-                if (insertError) throw insertError;
-
-                // Notify all admins of new report
-                db.functions.invoke('send-push-notification', {
-                    body: { target: 'all_admins', payload: { title: 'New Facility Report', body: 'A user has submitted a new issue report.' } }
-                }).catch(e => console.error('Push error:', e));
+                const uploaded = await api.uploadImage('reports', filePath, file);
+                await api.post('/api/user/reports', {
+                    facilityId: parseInt(facilityId, 10),
+                    issueDescription: desc,
+                    imageProof: uploaded.publicUrl,
+                }, { redirectOn401: true });
 
                 showToast('Report submitted successfully!', 'success');
-
-                // Clear form
-                document.getElementById('report-facility').value = '';
-                document.getElementById('report-desc').value = '';
-                fileInput.value = '';
-                document.getElementById('report-image-name').textContent = 'Click to upload image or drag and drop';
-
-                // Refresh table
+                clearReportForm();
                 fetchMyReports();
-
             } catch (err) {
                 console.error(err);
                 showToast('Failed to submit report: ' + err.message, 'error');
@@ -2765,26 +2825,20 @@
         const REPORTS_PER_PAGE = 5;
 
         async function fetchMyReports() {
-            if (!currentUser.id) return;
+            if (isGuestMode || !currentUser.id) return;
 
-            const { data, error } = await db
-                .from('Report')
-                .select(`
-                    *,
-                    Facility ( name )
-                `)
-                .eq('user_id', currentUser.id)
-                .order('created_at', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/user/reports', { redirectOn401: true });
+                allMyReports = (payload.reports || []).map(r => ({
+                    ...r,
+                    Facility: { name: r.facility_name || 'Unknown' }
+                }));
+                currentReportPage = 1;
+                updateUserBadges();
+                renderMyReports();
+            } catch (error) {
                 console.error('Error fetching reports:', error);
-                return;
             }
-
-            allMyReports = data || [];
-            currentReportPage = 1;
-            updateUserBadges(); // Refresh report badge after data loads
-            renderMyReports();
         }
 
         function renderMyReports() {
@@ -2812,7 +2866,9 @@
 
             paginated.forEach(r => {
                 const reportDate = formatDisplayDate(r.created_at);
-                const facilityName = r.Facility ? r.Facility.name : 'Unknown';
+                const facilityName = escapeHtml(r.Facility ? r.Facility.name : 'Unknown');
+                const descSafe = escapeHtml(r.issue_description);
+                const proofSafe = escapeHtml(r.image_proof);
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
 
                 const statusHtml = r.status === 'Pending'
@@ -2826,10 +2882,10 @@
                 tr.innerHTML = `
                     <td class="px-6 py-4 font-bold text-primary-blue text-xs">${reportIdStr}</td>
                     <td class="px-6 py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
-                    <td class="px-6 py-4 text-xs text-gray-600">${reportDate}</td>
-                    <td class="px-6 py-4 text-xs text-gray-600 max-w-xs truncate" title="${r.issue_description}">${r.issue_description}</td>
+                    <td class="px-6 py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
+                    <td class="px-6 py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
                     <td class="px-6 py-4 text-xs">
-                        <a href="${r.image_proof}" target="_blank" class="flex items-center gap-1 text-primary-blue hover:underline font-medium">
+                        <a href="${proofSafe}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-primary-blue hover:underline font-medium">
                             <i data-lucide="image" class="w-3.5 h-3.5"></i> View Proof
                         </a>
                     </td>
@@ -2916,27 +2972,24 @@
         let allUserAnnouncements = [];
 
         async function fetchAnnouncements() {
-            const { data, error } = await db
-                .from('Announcement')
-                .select('*')
-                .order('date_posted', { ascending: false });
+            try {
+                const payload = await api.get('/api/public/announcements', { auth: false });
+                const data = payload.announcements || [];
+                allUserAnnouncements = data;
 
-            if (error) {
+                if (!isGuestMode && currentUser.id) {
+                    if (!localStorage.getItem('user_max_seen_announcement_' + currentUser.id)) {
+                        const maxId = allUserAnnouncements.length > 0
+                            ? Math.max(...allUserAnnouncements.map(a => a.announcement_id))
+                            : 0;
+                        localStorage.setItem('user_max_seen_announcement_' + currentUser.id, maxId);
+                    }
+                    updateUserBadges();
+                }
+                renderAnnouncements(data);
+            } catch (error) {
                 console.error('Error fetching announcements:', error);
-                return;
             }
-
-            allUserAnnouncements = data || [];
-            // First-time initialization: store the current max announcement ID so
-            // existing announcements don't flood badge. Persists across sessions.
-            if (!localStorage.getItem('user_max_seen_announcement_' + currentUser.id)) {
-                const maxId = allUserAnnouncements.length > 0
-                    ? Math.max(...allUserAnnouncements.map(a => a.announcement_id))
-                    : 0;
-                localStorage.setItem('user_max_seen_announcement_' + currentUser.id, maxId);
-            }
-            updateUserBadges();
-            renderAnnouncements(data);
         }
 
         function renderAnnouncements(announcements) {
@@ -2960,30 +3013,37 @@
             }
 
             filtered.forEach(a => {
-                const datePosted = new Date(a.date_posted).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                const datePosted = formatDisplayDate(a.date_posted);
+                const titleSafe = escapeHtml(a.title);
+                const contentSafe = escapeHtml(a.content);
 
                 let imageHtml = '';
                 if (a.image_url) {
+                    const safeUrlAttr = escapeHtml(a.image_url);
                     imageHtml = `
-                        <div class="w-full mt-4 rounded-lg overflow-hidden border border-gray-100 shadow-sm">
-                            <img src="${a.image_url}" alt="Announcement Image" class="w-full h-auto block cursor-pointer hover:opacity-95 transition-opacity" onclick="window.open('${a.image_url}', '_blank')">
-                        </div>
+                        <button type="button" onclick="openImageLightbox('${safeUrlAttr}')"
+                            class="relative group/img w-full md:w-52 lg:w-60 h-44 md:h-40 flex-shrink-0 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 text-left focus:outline-none focus:ring-2 focus:ring-primary-teal">
+                            <img src="${safeUrlAttr}" alt="${titleSafe}" class="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300">
+                            <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-medium px-2 py-0.5 rounded flex items-center gap-1 opacity-90 group-hover/img:opacity-100">
+                                <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i> View poster
+                            </span>
+                        </button>
                     `;
                 }
 
                 const card = document.createElement('div');
-                card.className = "bg-white border border-gray-100 rounded-xl p-6 shadow-sm hover:shadow-md transition-all group overflow-hidden";
+                card.className = "bg-white border border-gray-100 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row items-start gap-4 sm:gap-5 overflow-hidden";
                 card.innerHTML = `
                     <div class="flex-1 flex flex-col gap-2 w-full min-w-0">
-                        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <h4 class="text-lg font-bold text-primary-blue leading-tight">${a.title}</h4>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <h4 class="text-base sm:text-lg font-bold text-primary-blue leading-snug">${titleSafe}</h4>
                             <span class="text-gray-400 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap">
-                                <i data-lucide="calendar" class="w-3 h-3"></i> ${datePosted}
+                                <i data-lucide="calendar" class="w-3 h-3"></i> ${escapeHtml(datePosted)}
                             </span>
                         </div>
-                        <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap break-words" style="overflow-wrap:anywhere">${a.content}</p>
-                        ${imageHtml}
+                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words" style="overflow-wrap:anywhere">${contentSafe}</p>
                     </div>
+                    ${imageHtml}
                 `;
                 container.appendChild(card);
             });
@@ -2991,13 +3051,14 @@
         }
 
         async function predictCrowd() {
-            if (!selectedFacility || !selectedFacility.facility_id) {
-                alert("Please select a facility first to get accurate predictions.");
+            if (isGuestMode) {
+                showToast('Please log in to use AI crowd prediction.', 'info');
                 return;
             }
-            
-            const selectedFacilityId = selectedFacility.facility_id;
-            const facilityName = selectedFacility.name || "this facility";
+            if (!selectedFacility || !selectedFacility.facility_id) {
+                showToast('Please select a facility first to get accurate predictions.', 'warning');
+                return;
+            }
 
             const box = document.getElementById('ai-prediction-box');
             const content = document.getElementById('ai-prediction-content');
@@ -3006,44 +3067,17 @@
             lucide.createIcons();
 
             try {
-                // Fetch recent approved bookings for this facility
-                const { data, error } = await db.from('Booking')
-                    .select('date, time_slot, num_of_participant')
-                    .eq('facility_id', selectedFacilityId)
-                    .in('status', ['Confirmed', 'Passed'])
-                    .order('date', { ascending: false })
-                    .limit(30);
+                const result = await api.post('/api/ai/predict-crowd', {
+                    facilityId: selectedFacility.facility_id,
+                }, { redirectOn401: true });
 
-                if (error) throw error;
-
-                let bookingStats = "No historical bookings found yet.";
-                if (data && data.length > 0) {
-                    bookingStats = data.map(b => {
-                        const dateObj = new Date(b.date);
-                        const dayOfWeek = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
-                        return `Day: ${dayOfWeek}, Time: ${b.time_slot}, Participants: ${b.num_of_participant}`;
-                    }).join('\n');
-                }
-
-                const systemPrompt = "You are an intelligent AI Assistant for UMPSA Sports Facilities. Your task is to analyze historical booking data and recommend the LEAST crowded days and times. Formulate your answer as a clear, natural-sounding sentence so the user understands the context (e.g. 'Based on past bookings, the least crowded times are...'). Keep it concise (1-2 sentences maximum) but highly informative. Do not just list times without explanation. DO NOT use emojis or slang. Ensure perfect grammar, spelling, and spacing.";
-                const userMessage = `Recent booking data for ${facilityName}:\n${bookingStats}\n\nBased on this data, what are the best days and times to visit to avoid crowds?`;
-
-                // Call Supabase Edge Function
-                const { data: result, error: fnError } = await db.functions.invoke('ai-assistant', {
-                    body: { systemPrompt, userMessage }
-                });
-
-                if (fnError) throw fnError;
-                
                 if (!result || !result.success) {
-                    throw new Error(result?.error || "Failed to get AI prediction");
+                    throw new Error(result?.error || 'Failed to get AI prediction');
                 }
 
-                // Format the text nicely
-                content.innerHTML = `<p class="font-medium text-gray-800">${result.reply.replace(/\n/g, '<br>')}</p>`;
-
+                content.innerHTML = `<p class="font-medium text-gray-800">${escapeHtml(result.reply).replace(/\n/g, '<br>')}</p>`;
             } catch (err) {
-                console.error("AI Prediction error:", err);
+                console.error('AI Prediction error:', err);
                 content.innerHTML = '<span class="text-red-500 font-medium">Sorry, the AI prediction service is currently unavailable. Please try again later.</span>';
             }
         }
@@ -3056,12 +3090,44 @@
             return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         }
 
+        // Reset sidebar facility filters
+        window.resetFacilityFilters = function () {
+            const allRadio = document.querySelector('input[name="filter-cap-mode"][value=""]');
+            if (allRadio) allRadio.checked = true;
+            document.getElementById('filter-cap-limit-wrapper')?.classList.add('hidden');
+            const capInput = document.getElementById('filter-max-capacity');
+            if (capInput) capInput.value = '';
+            const statusSel = document.getElementById('filter-status');
+            if (statusSel) statusSel.value = '';
+            const catSel = document.getElementById('filter-category');
+            if (catSel) catSel.value = '';
+            if (typeof applyFilters === 'function') applyFilters();
+        };
+
+        // Lightbox preview for announcement posters
+        window.openImageLightbox = function (url) {
+            const modal = document.getElementById('image-lightbox-modal');
+            const img = document.getElementById('image-lightbox-img');
+            if (!modal || !img) return;
+            img.src = url;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+        window.closeImageLightbox = function () {
+            const modal = document.getElementById('image-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeImageLightbox();
+        });
+
         // Full-width Flatpickr datepickers
         function initFullWidthDatepickers() {
             if (typeof flatpickr === 'undefined') return;
             document.querySelectorAll('input[type="date"]').forEach((input) => {
                 if (input._flatpickr) return;
-                flatpickr(input, {
+                const ph = input.getAttribute('placeholder') || 'Select date...';
+                const fp = flatpickr(input, {
                     dateFormat: 'Y-m-d',
                     altInput: true,
                     altFormat: 'd M Y',
@@ -3073,15 +3139,23 @@
                         if (w > 240) instance.calendarContainer.style.width = `${Math.round(w)}px`;
                     },
                 });
+                if (fp && fp.altInput) fp.altInput.placeholder = ph;
             });
         }
 
         // Init loads
         initFullWidthDatepickers();
-        fetchBookings();
-        fetchFacilities();
-        fetchMyReports(); // Load user reports
-        fetchAnnouncements(); // Load announcements
+        if (isGuestMode) {
+            showPage('search');
+            fetchFacilities();
+            fetchAnnouncements();
+        } else {
+            verifyActiveUserSession();
+            fetchBookings();
+            fetchFacilities();
+            fetchMyReports();
+            fetchAnnouncements();
+        }
     </script>
 
 
@@ -3094,7 +3168,7 @@
                     .catch(err => console.warn('SW registration failed:', err));
             });
         }
-    </script>    <script src="../js/push.js"></script>
+    </script>    <script src="../js/push.js?v=3"></script>
 </body>
 
 </html>

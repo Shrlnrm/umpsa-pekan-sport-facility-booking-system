@@ -7,10 +7,11 @@
     <title>Landing Page</title>
     <!-- Auth Forward (Keep Logged In) -->
     <script>
+        const hasAuthToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
         const uId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
-        if (uId) window.location.href = 'UserDashboard/UserDashboard.html';
+        if (hasAuthToken && uId) window.location.href = 'UserDashboard/UserDashboard.html';
         const aId = localStorage.getItem('admin_id') || sessionStorage.getItem('admin_id');
-        if (aId) window.location.href = 'AdminDashboard/AdminDashboard.html';
+        if (hasAuthToken && aId) window.location.href = 'AdminDashboard/AdminDashboard.html';
     </script>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,9 +54,8 @@
             opacity: 0.6;
         }
     </style>
-    <!-- Supabase JS -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabaseClient.js?v=2"></script>
+    <!-- API Client -->
+    <script src="js/supabaseClient.js?v=3"></script>
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/icon-180x180.png">
@@ -68,7 +68,7 @@
 <body class="font-sans antialiased text-gray-900 bg-white leading-relaxed">
 
     <!-- Header -->
-    <header class="bg-white shadow-sm flex-shrink-0 h-16 px-4 sm:px-12 flex items-center gap-4 z-50 relative text-nowrap overflow-hidden">
+    <header class="bg-white shadow-sm flex-shrink-0 h-16 px-6 sm:px-12 flex items-center gap-4 z-50 relative text-nowrap overflow-hidden">
         <a href="index.html" class="flex items-center gap-4 flex-1 min-w-0">
             <img src="ImagesForHeaderandFooter/Logo UMPSA header.png" alt="UMPSA Logo"
                 class="h-10 w-auto object-contain flex-shrink-0">
@@ -100,7 +100,7 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row gap-3 mt-6 sm:mt-8 w-full sm:w-auto justify-center px-4 sm:px-0">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-3 mt-6 sm:mt-8 w-full sm:w-auto justify-center px-4 sm:px-0">
                 <a href="LogInPage/LogInPage.html"
                     class="font-bold text-[15px] py-3 px-10 rounded-full shadow-lg bg-white text-primary-blue hover:bg-gray-50 flex items-center justify-center min-w-[140px] transition-all duration-200 hover:-translate-y-0.5">
                     Login
@@ -108,6 +108,11 @@
                 <a href="RegisterPage/RegisterPage.html"
                     class="font-bold text-[15px] py-3 px-10 rounded-full border-2 border-primary-teal text-white hover:bg-primary-teal hover:border-primary-teal hover:text-white flex items-center justify-center min-w-[140px] transition-all duration-200 box-border hover:-translate-y-0.5">
                     Register
+                </a>
+                <a href="UserDashboard/UserDashboard.html?guest=1"
+                    class="font-semibold text-[14px] py-3 px-7 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 flex items-center justify-center gap-2 min-w-[160px] transition-all duration-200 hover:-translate-y-0.5">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    Browse as Guest
                 </a>
             </div>
         </div>
@@ -191,110 +196,61 @@
     <script>
         lucide.createIcons();
 
-        // Fetch and render facilities from database
+        // Fetch and render facilities from public API
         async function loadFacilities() {
             const grid = document.getElementById('facility-grid');
-            
-            const now = new Date();
-            const currYear = now.getFullYear();
-            const currMonth = now.getMonth() + 1;
-            
-            function getBounds(y, m) {
-                const s = `${y}-${String(m).padStart(2, '0')}-01`;
-                const em = m === 12 ? 1 : m + 1;
-                const ey = m === 12 ? y + 1 : y;
-                const e = `${ey}-${String(em).padStart(2, '0')}-01`;
-                return { s, e };
-            }
-            
-            let { s: start, e: end } = getBounds(currYear, currMonth);
-            
-            let { data: bookings } = await db
-                .from('Booking')
-                .select('facility_id')
-                .eq('status', 'Confirmed')
-                .gte('date', start)
-                .lt('date', end);
-                
-            if (!bookings || bookings.length === 0) {
-                let lastMonth = currMonth === 1 ? 12 : currMonth - 1;
-                let lastYear = currMonth === 1 ? currYear - 1 : currYear;
-                let bounds = getBounds(lastYear, lastMonth);
-                
-                const { data: lastBookings } = await db
-                    .from('Booking')
-                    .select('facility_id')
-                    .eq('status', 'Confirmed')
-                    .gte('date', bounds.s)
-                    .lt('date', bounds.e);
-                    
-                if (lastBookings && lastBookings.length > 0) {
-                    bookings = lastBookings;
-                }
-            }
-            
-            let topFacilityIds = [];
-            if (bookings && bookings.length > 0) {
-                const counts = {};
-                bookings.forEach(b => {
-                    counts[b.facility_id] = (counts[b.facility_id] || 0) + 1;
-                });
-                topFacilityIds = Object.keys(counts)
-                    .sort((a, b) => counts[b] - counts[a])
+
+            try {
+                const payload = await api.get('/api/public/facilities', { auth: false });
+                const allFacilities = payload.facilities || [];
+                const popularIds = payload.popularIds || [];
+
+                let facilities = popularIds
+                    .map(id => allFacilities.find(f => f.facility_id == id))
+                    .filter(Boolean)
                     .slice(0, 3);
-            }
-            
-            let facilities = [];
-            if (topFacilityIds.length > 0) {
-                const { data } = await db
-                    .from('Facility')
-                    .select('facility_id, name, image_url, status')
-                    .in('facility_id', topFacilityIds);
-                    
-                if (data) {
-                    facilities = topFacilityIds.map(id => data.find(f => f.facility_id == id)).filter(Boolean);
-                }
-            }
-            
-            if (facilities.length < 3) {
-                const existingIds = facilities.map(f => f.facility_id);
-                let query = db.from('Facility')
-                    .select('facility_id, name, image_url, status')
-                    .order('name', { ascending: true })
-                    .limit(3 - facilities.length);
-                    
-                if (existingIds.length > 0) {
-                    query = query.not('facility_id', 'in', `(${existingIds.join(',')})`);
-                }
-                
-                const { data: fallback } = await query;
-                if (fallback) {
-                    facilities = facilities.concat(fallback);
-                }
-            }
 
-            if (!facilities || facilities.length === 0) {
-                grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-400 text-sm">No facilities available at the moment.</div>';
-                return;
-            }
+                if (facilities.length < 3) {
+                    const existing = new Set(facilities.map(f => f.facility_id));
+                    facilities = facilities.concat(
+                        allFacilities.filter(f => !existing.has(f.facility_id)).slice(0, 3 - facilities.length)
+                    );
+                }
 
-            grid.innerHTML = facilities.map(f => {
-                const imgSrc = f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image';
-                return `
-                <div class="flex flex-col rounded-[14px] overflow-hidden bg-white shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group/card">
-                    <div class="h-52 overflow-hidden relative">
-                        <img src="${imgSrc}" alt="${f.name}"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                            onerror="this.src='https://placehold.co/600x400/eeeeee/999999?text=No+Image'">
-                    </div>
-                    <div class="p-5 flex items-center justify-between gap-4">
-                        <h3 class="font-bold text-primary-blue text-[17px] sm:text-[18px]">${f.name}</h3>
-                        <a href="LogInPage/LogInPage.html?redirect_facility=${f.facility_id}" class="bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase whitespace-nowrap shadow-sm">
-                            Book Now
-                        </a>
-                    </div>
-                </div>`;
-            }).join('');
+                if (!facilities.length) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-400 text-sm">No facilities available at the moment.</div>';
+                    return;
+                }
+
+                grid.innerHTML = facilities.map(f => {
+                    const imgSrc = escapeHtml(f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image');
+                    const facName = escapeHtml(f.name);
+                    return `
+                    <div class="flex flex-col rounded-[14px] overflow-hidden bg-white shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 group/card border border-gray-100">
+                        <div class="h-52 overflow-hidden relative">
+                            <img src="${imgSrc}" alt="${facName}"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                                onerror="this.src='https://placehold.co/600x400/eeeeee/999999?text=No+Image'">
+                        </div>
+                        <div class="p-5 flex items-center justify-between gap-3">
+                            <h3 class="font-bold text-primary-blue text-[17px] sm:text-[18px] truncate">${facName}</h3>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <a href="UserDashboard/UserDashboard.html?guest=1&facility=${f.facility_id}"
+                                    class="border border-gray-200 hover:border-primary-teal text-primary-blue hover:text-primary-teal px-3 py-2 rounded-md font-semibold text-[10px] sm:text-xs transition-colors whitespace-nowrap">
+                                    Availability
+                                </a>
+                                <a href="LogInPage/LogInPage.html?redirect_facility=${f.facility_id}"
+                                    class="bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase whitespace-nowrap shadow-sm">
+                                    Book Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (err) {
+                console.error('Error loading facilities:', err);
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-400 text-sm">Unable to load facilities right now.</div>';
+            }
         }
 
         loadFacilities();

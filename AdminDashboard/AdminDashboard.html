@@ -7,8 +7,9 @@
     <title>Admin Dashboard</title>
     <!-- Auth Guard -->
     <script>
+        const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
         const adminId = localStorage.getItem('admin_id') || sessionStorage.getItem('admin_id');
-        if (!adminId) {
+        if (!token || !adminId) {
             window.location.href = '../LogInPage/LogInPage.html';
         }
     </script>
@@ -16,8 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <script src="../js/supabaseClient.js?v=2"></script>
+    <script src="../js/supabaseClient.js?v=3"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -296,7 +296,7 @@
         <div class="flex flex-1 overflow-hidden">
 
             <!-- ===== LEFT SIDEBAR ===== -->
-            <aside id="sidebar" class="flex flex-col bg-white border-r border-gray-100 overflow-hidden"
+            <aside id="sidebar" class="flex flex-col bg-white border-r border-gray-100 overflow-y-auto"
                 style="width:260px;">
 
                 <!-- Quick Search -->
@@ -306,7 +306,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </div>
-                        <input type="text" id="sidebar-search" placeholder="Quick Search" oninput="filterSidebar()"
+                        <input type="text" id="sidebar-search" placeholder="Filter menu..." oninput="filterSidebar()"
                             class="w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-md pl-9 pr-3 py-2 outline-none focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all placeholder:text-gray-400">
                     </div>
                 </div>
@@ -578,7 +578,7 @@
                             </div>
                             <button onclick="adminAddFacility()"
                                 class="bg-primary-blue hover:bg-blue-900 text-white px-3 sm:px-4 py-2 rounded-md font-medium text-xs transition-colors shadow-sm whitespace-nowrap">
-                                Add New Facility
+                                Add Facility
                             </button>
                         </div>
 
@@ -666,7 +666,7 @@
                                 <button id="admin-subtab-generate-fac-rep"
                                     class="sub-tab py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap"
                                     onclick="setAdminReportsTab('Generate')">
-                                    Facility Report
+                                    Analytics &amp; Reports
                                 </button>
                             </div>
                             <div
@@ -704,7 +704,7 @@
                                         </thead>
                                         <tbody id="admin-report-list-rows" class="divide-y divide-gray-50">
                                             <tr>
-                                                <td colspan="6"
+                                                <td colspan="7"
                                                     class="py-12 text-center text-sm text-gray-400 border-none">
                                                     Loading...</td>
                                             </tr>
@@ -718,383 +718,360 @@
                             <!-- Generate Report Panel -->
                             <div id="generate-report-panel" class="p-3 sm:p-6 flex-1 flex-col bg-gray-50/30 hidden">
 
-                                <!-- ===== SECTION: FACILITY USAGE REPORT ===== -->
-                                <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-1 h-7 bg-primary-blue rounded-full"></div>
-                                    <h2 class="text-base font-bold text-primary-blue tracking-tight">Facility Usage
-                                        Report</h2>
+                                <!-- Segmented Report Type Switcher -->
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                    <div class="inline-grid grid-cols-2 bg-gray-100 p-1 rounded-lg w-full sm:w-auto sm:min-w-[320px]">
+                                        <button type="button" id="analytics-switch-usage" onclick="switchAnalyticsView('usage')"
+                                            class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-white text-primary-blue shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Booking Usage
+                                        </button>
+                                        <button type="button" id="analytics-switch-issues" onclick="switchAnalyticsView('issues')"
+                                            class="px-4 py-2 text-xs sm:text-sm font-medium rounded-md text-gray-500 hover:text-gray-800 transition-all flex items-center justify-center gap-1.5">
+                                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Maintenance Issues
+                                        </button>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Leave filters blank for an all-time overview, or narrow down below.</p>
                                 </div>
 
-                                <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 mb-6">
-                                    <h3 class="text-sm font-bold text-primary-teal mb-4 border-b border-gray-100 pb-2">
-                                        Date Range</h3>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Month</label>
-                                            <div class="relative">
-                                                <select id="report-month"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-4 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Months</option>
-                                                    <option value="1">January</option>
-                                                    <option value="2">February</option>
-                                                    <option value="3">March</option>
-                                                    <option value="4">April</option>
-                                                    <option value="5">May</option>
-                                                    <option value="6">June</option>
-                                                    <option value="7">July</option>
-                                                    <option value="8">August</option>
-                                                    <option value="9">September</option>
-                                                    <option value="10">October</option>
-                                                    <option value="11">November</option>
-                                                    <option value="12">December</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Year</label>
-                                            <div class="relative">
-                                                <select id="report-year"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-4 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Years</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Specific Date</label>
-                                            <input id="report-specific-date" type="date"
-                                                class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-4 py-2 outline-none focus:border-primary-teal transition-all">
-                                            <span class="text-[10px] text-gray-400 mt-0.5">Overrides month/year if
-                                                set</span>
-                                        </div>
-                                    </div>
-                                    <h3 class="text-sm font-bold text-primary-teal mb-4 border-b border-gray-100 pb-2">
-                                        Advanced Filters</h3>
-                                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">User Email</label>
-                                            <div class="relative">
-                                                <div
-                                                    class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                                    <i data-lucide="search" class="w-3 h-3"></i></div>
-                                                <input id="report-user-email" list="report-email-list" type="text"
-                                                    placeholder="Search email..."
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-8 pr-3 py-2 outline-none focus:border-primary-teal transition-all">
-                                                <datalist id="report-email-list"></datalist>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Facility Type</label>
-                                            <div class="relative">
-                                                <select id="report-facility-type"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Types</option>
-                                                    <option value="Indoor">Indoor</option>
-                                                    <option value="Outdoor">Outdoor</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Facility Name</label>
-                                            <div class="relative">
-                                                <select id="report-facility-name"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Facilities</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Time Slot</label>
-                                            <div class="relative">
-                                                <select id="report-time-slot"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Slots</option>
-                                                    <option value="07:00 am - 08:30 am">07:00 am - 08:30 am</option>
-                                                    <option value="08:30 am - 10:00 am">08:30 am - 10:00 am</option>
-                                                    <option value="10:00 am - 11:30 am">10:00 am - 11:30 am</option>
-                                                    <option value="11:30 am - 01:00 pm">11:30 am - 01:00 pm</option>
-                                                    <option value="01:00 pm - 02:30 pm">01:00 pm - 02:30 pm</option>
-                                                    <option value="02:30 pm - 04:00 pm">02:30 pm - 04:00 pm</option>
-                                                    <option value="04:00 pm - 05:30 pm">04:00 pm - 05:30 pm</option>
-                                                    <option value="05:30 pm - 07:00 pm">05:30 pm - 07:00 pm</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div
-                                        class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 pt-6 gap-4">
-                                        <div class="flex items-center gap-4 w-full sm:w-auto">
+                                <!-- ===== SECTION: FACILITY USAGE REPORT ===== -->
+                                <div id="analytics-panel-usage">
+                                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 mb-5">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                                             <div class="flex flex-col gap-1.5">
-                                                <label class="text-[10px] font-bold text-primary-blue">Chart
-                                                    Type</label>
+                                                <label class="text-[11px] font-bold text-primary-blue">Month</label>
                                                 <div class="relative">
-                                                    <select id="report-chart-type"
-                                                        class="bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                        <option value="bar">Bar Chart</option>
-                                                        <option value="pie">Pie Chart</option>
+                                                    <select id="report-month"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Months</option>
+                                                        <option value="1">January</option>
+                                                        <option value="2">February</option>
+                                                        <option value="3">March</option>
+                                                        <option value="4">April</option>
+                                                        <option value="5">May</option>
+                                                        <option value="6">June</option>
+                                                        <option value="7">July</option>
+                                                        <option value="8">August</option>
+                                                        <option value="9">September</option>
+                                                        <option value="10">October</option>
+                                                        <option value="11">November</option>
+                                                        <option value="12">December</option>
                                                     </select>
-                                                    <div
-                                                        class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                                                         <i data-lucide="chevron-down" class="w-4 h-4"></i>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-2 mt-5">
-                                                <input type="checkbox" id="report-include-chart" checked
-                                                    class="w-4 h-4 text-primary-teal rounded border-gray-300 focus:ring-primary-teal">
-                                                <label for="report-include-chart" class="text-sm text-gray-600">Include
-                                                    chart in PDF</label>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Year</label>
+                                                <div class="relative">
+                                                    <select id="report-year"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Years</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Specific Date <span class="text-gray-400 font-normal">(overrides month/year)</span></label>
+                                                <input id="report-specific-date" type="date" placeholder="Select specific date"
+                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-3 py-2 outline-none focus:border-primary-teal transition-all">
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-3 w-full sm:w-auto">
-                                            <button id="btn-print-report" onclick="printReport()" disabled
-                                                class="px-4 py-2 border border-gray-200 rounded-md text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                <i data-lucide="printer" class="w-4 h-4"></i> Print
-                                            </button>
-                                            <div class="flex flex-col items-center relative">
-                                                <button id="btn-generate-report" onclick="generateFacilityUsageReport()"
-                                                    disabled
-                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-6 py-2 rounded-md font-bold text-sm transition-colors shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Generate Report
+
+                                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 mb-5">
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Booking Status</label>
+                                                <div class="relative">
+                                                    <select id="report-booking-status"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="active_passed">Confirmed &amp; Passed</option>
+                                                        <option value="Confirmed">Confirmed Only</option>
+                                                        <option value="Passed">Passed Only</option>
+                                                        <option value="Cancelled">Cancelled Only</option>
+                                                        <option value="all">All Statuses</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Facility Type</label>
+                                                <div class="relative">
+                                                    <select id="report-facility-type"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Types</option>
+                                                        <option value="Indoor">Indoor</option>
+                                                        <option value="Outdoor">Outdoor</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Facility Name</label>
+                                                <div class="relative">
+                                                    <select id="report-facility-name"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Facilities</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Time Slot</label>
+                                                <div class="relative">
+                                                    <select id="report-time-slot"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Slots</option>
+                                                        <option value="07:00 am - 08:30 am">07:00 am - 08:30 am</option>
+                                                        <option value="08:30 am - 10:00 am">08:30 am - 10:00 am</option>
+                                                        <option value="10:00 am - 11:30 am">10:00 am - 11:30 am</option>
+                                                        <option value="11:30 am - 01:00 pm">11:30 am - 01:00 pm</option>
+                                                        <option value="01:00 pm - 02:30 pm">01:00 pm - 02:30 pm</option>
+                                                        <option value="02:30 pm - 04:00 pm">02:30 pm - 04:00 pm</option>
+                                                        <option value="04:00 pm - 05:30 pm">04:00 pm - 05:30 pm</option>
+                                                        <option value="05:30 pm - 07:00 pm">05:30 pm - 07:00 pm</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">User Email</label>
+                                                <div class="relative">
+                                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                                                    </div>
+                                                    <input id="report-user-email" list="report-email-list" type="text"
+                                                        placeholder="Filter by email..."
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-8 pr-3 py-2 outline-none focus:border-primary-teal transition-all placeholder:text-gray-400">
+                                                    <datalist id="report-email-list"></datalist>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col lg:flex-row lg:items-center justify-between border-t border-gray-100 pt-4 gap-4">
+                                            <div class="flex flex-wrap items-center gap-4">
+                                                <div class="flex items-center gap-2">
+                                                    <label for="report-chart-type" class="text-xs font-semibold text-primary-blue whitespace-nowrap">Chart:</label>
+                                                    <div class="relative">
+                                                        <select id="report-chart-type"
+                                                            class="h-[34px] bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-md pl-3 pr-8 outline-none focus:border-primary-teal appearance-none cursor-pointer">
+                                                            <option value="bar">Bar Chart</option>
+                                                            <option value="pie">Pie Chart</option>
+                                                        </select>
+                                                        <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-600">
+                                                    <input type="checkbox" id="report-include-chart" checked
+                                                        class="w-3.5 h-3.5 accent-[#009ca6] rounded border-gray-300">
+                                                    Include chart in PDF
+                                                </label>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2.5">
+                                                <button type="button" onclick="resetUsageReportFilters()"
+                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+                                                    Reset
                                                 </button>
-                                                <span id="report-filter-helper"
-                                                    class="text-[10px] text-gray-400 absolute -bottom-5 w-max">Select at
-                                                    least 1 filter</span>
+                                                <button id="btn-print-report" type="button" onclick="printReport()" disabled
+                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+                                                </button>
+                                                <button id="btn-generate-report" type="button" onclick="generateFacilityUsageReport()"
+                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-colors shadow-sm flex items-center gap-1.5">
+                                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Generate Report
+                                                </button>
+                                                <span id="report-filter-helper" class="hidden"></span>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <!-- Results Area -->
-                                <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 relative">
-                                    <div id="report-active-filters" class="flex flex-wrap gap-2 mb-6 hidden"></div>
-                                    <div id="report-chart-container" class="hidden">
-                                        <h3 id="report-chart-title"
-                                            class="text-lg font-bold text-primary-blue mb-4 text-center"></h3>
-                                        <div class="relative w-full mb-8" style="height: 400px;"><canvas
-                                                id="facilityUsageChart"></canvas></div>
-                                        <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white mb-4">
-                                            <table class="w-full text-xs sm:text-sm text-left">
-                                                <thead
-                                                    class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
-                                                    <tr>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">
-                                                            Facility</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">Type
-                                                        </th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Bookings</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Participants</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Unique Users</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">Top
-                                                            Slot</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">Peak
-                                                            Day</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="report-summary-table-body" class="divide-y divide-gray-50">
-                                                </tbody>
-                                            </table>
+
+                                    <!-- Usage Results Area -->
+                                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 relative">
+                                        <div id="report-active-filters" class="flex flex-wrap gap-2 mb-5 hidden"></div>
+                                        <div id="report-chart-container" class="hidden">
+                                            <h3 id="report-chart-title" class="text-base sm:text-lg font-bold text-primary-blue mb-4"></h3>
+                                            <!-- KPI Summary Row -->
+                                            <div id="report-kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+                                            <div class="relative w-full mb-6 h-[260px] sm:h-[360px]"><canvas id="facilityUsageChart"></canvas></div>
+                                            <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
+                                                <table class="w-full text-xs sm:text-sm text-left">
+                                                    <thead class="text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                                        <tr>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Facility</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Type</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Bookings</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Participants</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Unique Users</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Top Slot</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Peak Day</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="report-summary-table-body" class="divide-y divide-gray-50"></tbody>
+                                                </table>
+                                            </div>
+                                            <p id="report-chart-summary" class="text-xs text-gray-500 mt-4 text-center"></p>
                                         </div>
-                                        <p id="report-chart-summary" class="text-sm text-gray-500 mt-4 text-center"></p>
-                                    </div>
-                                    <div id="report-chart-empty" class="text-center py-16">
-                                        <i data-lucide="bar-chart-3" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i>
-                                        <p class="text-sm text-gray-400">Select filters and click <strong>Generate
-                                                Report</strong> to view facility usage.</p>
+                                        <div id="report-chart-empty" class="text-center py-12">
+                                            <i data-lucide="bar-chart-3" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i>
+                                            <p class="text-sm text-gray-400">Click <strong>Generate Report</strong> to view all-time usage or apply filters above.</p>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <!-- ===== SECTION: FACILITY ISSUES REPORT ===== -->
-                                <div class="flex items-center gap-3 mb-4 mt-10">
-                                    <div class="w-1 h-7 bg-primary-blue rounded-full"></div>
-                                    <h2 class="text-base font-bold text-primary-blue tracking-tight">Facility Issues
-                                        Report</h2>
-                                </div>
-
-                                <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6">
-                                    <h3 class="text-sm font-bold text-primary-teal mb-4 border-b border-gray-100 pb-2">
-                                        Date Range</h3>
-
-                                    <!-- Date Range -->
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Month</label>
-                                            <div class="relative">
-                                                <select id="issue-report-month"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-4 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Months</option>
-                                                    <option value="1">January</option>
-                                                    <option value="2">February</option>
-                                                    <option value="3">March</option>
-                                                    <option value="4">April</option>
-                                                    <option value="5">May</option>
-                                                    <option value="6">June</option>
-                                                    <option value="7">July</option>
-                                                    <option value="8">August</option>
-                                                    <option value="9">September</option>
-                                                    <option value="10">October</option>
-                                                    <option value="11">November</option>
-                                                    <option value="12">December</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i></div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Year</label>
-                                            <div class="relative">
-                                                <select id="issue-report-year"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-4 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Years</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i></div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Specific Date</label>
-                                            <input id="issue-report-date" type="date"
-                                                class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-4 py-2 outline-none focus:border-primary-teal transition-all">
-                                            <span class="text-[10px] text-gray-400 mt-0.5">Overrides month/year if
-                                                set</span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Advanced Filters -->
-                                    <h3 class="text-sm font-bold text-primary-teal mb-4 border-b border-gray-100 pb-2">
-                                        Advanced Filters</h3>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Facility Name</label>
-                                            <div class="relative">
-                                                <select id="issue-report-facility"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Facilities</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i></div>
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col gap-1.5">
-                                            <label class="text-[11px] font-bold text-primary-blue">Issue Status</label>
-                                            <div class="relative">
-                                                <select id="issue-report-status"
-                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                    <option value="">All Statuses</option>
-                                                    <option value="Pending">Pending</option>
-                                                    <option value="Resolved">Resolved</option>
-                                                </select>
-                                                <div
-                                                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                    <i data-lucide="chevron-down" class="w-4 h-4"></i></div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Chart Type + Generate Row -->
-                                    <div
-                                        class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 pt-6 gap-4">
-                                        <div class="flex items-center gap-4 w-full sm:w-auto">
+                                <div id="analytics-panel-issues" class="hidden">
+                                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 mb-5">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                                             <div class="flex flex-col gap-1.5">
-                                                <label class="text-[10px] font-bold text-primary-blue">Chart
-                                                    Type</label>
+                                                <label class="text-[11px] font-bold text-primary-blue">Month</label>
                                                 <div class="relative">
-                                                    <select id="issue-report-chart-type"
-                                                        class="bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-10 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
-                                                        <option value="bar">Bar Chart</option>
-                                                        <option value="pie">Pie Chart</option>
+                                                    <select id="issue-report-month"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Months</option>
+                                                        <option value="1">January</option>
+                                                        <option value="2">February</option>
+                                                        <option value="3">March</option>
+                                                        <option value="4">April</option>
+                                                        <option value="5">May</option>
+                                                        <option value="6">June</option>
+                                                        <option value="7">July</option>
+                                                        <option value="8">August</option>
+                                                        <option value="9">September</option>
+                                                        <option value="10">October</option>
+                                                        <option value="11">November</option>
+                                                        <option value="12">December</option>
                                                     </select>
-                                                    <div
-                                                        class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-2 mt-5">
-                                                <input type="checkbox" id="issue-report-include-chart" checked
-                                                    class="w-4 h-4 text-primary-teal rounded border-gray-300 focus:ring-primary-teal">
-                                                <label for="issue-report-include-chart"
-                                                    class="text-sm text-gray-600">Include chart in PDF</label>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Year</label>
+                                                <div class="relative">
+                                                    <select id="issue-report-year"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Years</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Specific Date <span class="text-gray-400 font-normal">(overrides month/year)</span></label>
+                                                <input id="issue-report-date" type="date" placeholder="Select specific date"
+                                                    class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md px-3 py-2 outline-none focus:border-primary-teal transition-all">
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-3 w-full sm:w-auto">
-                                            <button id="btn-print-issues" onclick="printIssuesReport()" disabled
-                                                class="px-4 py-2 border border-gray-200 rounded-md text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                <i data-lucide="printer" class="w-4 h-4"></i> Print
-                                            </button>
-                                            <div class="flex flex-col items-center relative">
-                                                <button id="btn-generate-issues" onclick="generateIssuesReport()"
-                                                    disabled
-                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-6 py-2 rounded-md font-bold text-sm transition-colors shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Generate Report
-                                                </button>
-                                                <span id="issue-report-helper"
-                                                    class="text-[10px] text-gray-400 absolute -bottom-5 w-max">Select at
-                                                    least 1 filter</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <!-- Issues Results Area -->
-                                <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 mt-6 relative">
-                                    <div id="issue-report-active-filters" class="flex flex-wrap gap-2 mb-6 hidden">
-                                    </div>
-                                    <div id="issue-report-chart-container" class="hidden">
-                                        <h3 id="issue-report-chart-title"
-                                            class="text-lg font-bold text-primary-blue mb-4 text-center"></h3>
-                                        <div class="relative w-full mb-8" style="height: 400px;"><canvas
-                                                id="issuesChart"></canvas></div>
-                                        <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white mb-4">
-                                            <table class="w-full text-xs sm:text-sm text-left">
-                                                <thead
-                                                    class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
-                                                    <tr>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">
-                                                            Facility</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Total Issues</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Pending</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-center">
-                                                            Resolved</th>
-                                                        <th class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-left">Most
-                                                            Recent Report</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="issue-report-table-body" class="divide-y divide-gray-50">
-                                                </tbody>
-                                            </table>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Facility Name</label>
+                                                <div class="relative">
+                                                    <select id="issue-report-facility"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Facilities</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[11px] font-bold text-primary-blue">Issue Status</label>
+                                                <div class="relative">
+                                                    <select id="issue-report-status"
+                                                        class="h-[38px] w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-md pl-3 pr-9 py-2 outline-none focus:border-primary-teal transition-all appearance-none cursor-pointer">
+                                                        <option value="">All Statuses</option>
+                                                        <option value="Pending">Pending</option>
+                                                        <option value="Resolved">Resolved</option>
+                                                    </select>
+                                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <p id="issue-report-summary" class="text-sm text-gray-500 mt-4 text-center"></p>
+
+                                        <div class="flex flex-col lg:flex-row lg:items-center justify-between border-t border-gray-100 pt-4 gap-4">
+                                            <div class="flex flex-wrap items-center gap-4">
+                                                <div class="flex items-center gap-2">
+                                                    <label for="issue-report-chart-type" class="text-xs font-semibold text-primary-blue whitespace-nowrap">Chart:</label>
+                                                    <div class="relative">
+                                                        <select id="issue-report-chart-type"
+                                                            class="h-[34px] bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-md pl-3 pr-8 outline-none focus:border-primary-teal appearance-none cursor-pointer">
+                                                            <option value="bar">Bar Chart</option>
+                                                            <option value="pie">Pie Chart</option>
+                                                        </select>
+                                                        <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-600">
+                                                    <input type="checkbox" id="issue-report-include-chart" checked
+                                                        class="w-3.5 h-3.5 accent-[#009ca6] rounded border-gray-300">
+                                                    Include chart in PDF
+                                                </label>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2.5">
+                                                <button type="button" onclick="resetIssueReportFilters()"
+                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+                                                    Reset
+                                                </button>
+                                                <button id="btn-print-issues" type="button" onclick="printIssuesReport()" disabled
+                                                    class="px-3.5 py-2 border border-gray-200 rounded-md text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+                                                </button>
+                                                <button id="btn-generate-issues" type="button" onclick="generateIssuesReport()"
+                                                    class="bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-colors shadow-sm flex items-center gap-1.5">
+                                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Generate Report
+                                                </button>
+                                                <span id="issue-report-helper" class="hidden"></span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div id="issue-report-empty" class="text-center py-16">
-                                        <i data-lucide="bar-chart-3" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i>
-                                        <p class="text-sm text-gray-400">Select filters and click <strong>Generate
-                                                Report</strong> to view facility issues.</p>
+
+                                    <!-- Issues Results Area -->
+                                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 relative">
+                                        <div id="issue-report-active-filters" class="flex flex-wrap gap-2 mb-5 hidden"></div>
+                                        <div id="issue-report-chart-container" class="hidden">
+                                            <h3 id="issue-report-chart-title" class="text-base sm:text-lg font-bold text-primary-blue mb-4"></h3>
+                                            <!-- KPI Summary Row -->
+                                            <div id="issue-report-kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+                                            <div class="relative w-full mb-6 h-[260px] sm:h-[360px]"><canvas id="issuesChart"></canvas></div>
+                                            <div class="border border-gray-100 rounded-lg overflow-x-auto bg-white">
+                                                <table class="w-full text-xs sm:text-sm text-left">
+                                                    <thead class="text-[10px] text-gray-400 font-medium tracking-wide uppercase border-b border-gray-100 bg-gray-50/50">
+                                                        <tr>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Facility</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Total Issues</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Pending</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-center">Resolved</th>
+                                                            <th class="px-3 sm:px-4 py-3 font-medium text-left">Most Recent Report</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="issue-report-table-body" class="divide-y divide-gray-50"></tbody>
+                                                </table>
+                                            </div>
+                                            <p id="issue-report-summary" class="text-xs text-gray-500 mt-4 text-center"></p>
+                                        </div>
+                                        <div id="issue-report-empty" class="text-center py-12">
+                                            <i data-lucide="bar-chart-3" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i>
+                                            <p class="text-sm text-gray-400">Click <strong>Generate Report</strong> to view all-time issues or apply filters above.</p>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -1363,9 +1340,9 @@
     <!-- ===================== ADD ANNOUNCEMENT MODAL ===================== -->
     <div id="add-announcement-modal"
         class="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-xl shadow-lg w-full max-w-lg overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <!-- Header -->
-            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
                 <h3 class="font-bold text-primary-blue text-[15px]">Add Announcement</h3>
                 <button onclick="closeAnnouncementModal()" class="text-gray-400 hover:text-red-500 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -1373,7 +1350,7 @@
             </div>
 
             <!-- Body -->
-            <div class="p-6 bg-white">
+            <div class="p-6 bg-white overflow-y-auto">
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-2">
                         <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Title *</label>
@@ -1419,7 +1396,7 @@
         <div class="bg-white rounded-xl shadow-lg w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <!-- Header -->
             <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
-                <h3 class="font-bold text-primary-blue text-[15px]">Add New Facility</h3>
+                <h3 class="font-bold text-primary-blue text-[15px]">Add Facility</h3>
                 <button onclick="closeFacilityModal()" class="text-gray-400 hover:text-red-500 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -1513,7 +1490,7 @@
 
     <!-- View Reason Modal -->
     <div id="view-reason-modal" class="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-xl shadow-lg w-[400px] overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden flex flex-col">
             <div class="p-6">
                 <div class="flex items-center gap-3 text-yellow-500 mb-4">
                     <i data-lucide="info" class="w-6 h-6"></i>
@@ -1700,6 +1677,19 @@
             </div>
         </div>
     </div>
+    <!-- Image Lightbox Modal -->
+    <div id="admin-image-lightbox-modal" onclick="closeAdminImageLightbox()"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 hidden">
+        <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeAdminImageLightbox()" aria-label="Close image preview"
+                class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white rounded-full p-2 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <img id="admin-image-lightbox-img" src="" alt="Full announcement poster"
+                class="max-h-[82dvh] w-auto max-w-full rounded-lg shadow-2xl object-contain bg-white">
+        </div>
+    </div>
+
     <!-- Reusable Confirm Modal -->
     <div id="confirm-modal"
         class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[99] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
@@ -1800,11 +1790,23 @@
         }
 
         // ---- Auth Check ----
-        const currentAdmin = {
-            id: sessionStorage.getItem('admin_id') || localStorage.getItem('admin_id'),
-            email: sessionStorage.getItem('admin_email') || localStorage.getItem('admin_email'),
-            role: sessionStorage.getItem('admin_role') || localStorage.getItem('admin_role')
-        };
+        const storedAdmin = getStoredSession();
+        const currentAdmin = (storedAdmin && storedAdmin.accountType === 'admin')
+            ? storedAdmin
+            : { id: null, email: '', role: '' };
+
+        async function verifyAdminSession() {
+            try {
+                const res = await api.get('/api/auth/me', { redirectOn401: true });
+                if (!res.authenticated || res.account.accountType !== 'admin' || res.account.role !== 'superadmin') {
+                    clearAuthSession();
+                    window.location.href = '../LogInPage/LogInPage.html';
+                }
+            } catch {
+                clearAuthSession();
+                window.location.href = '../LogInPage/LogInPage.html';
+            }
+        }
 
         if (!currentAdmin.id) {
             window.location.href = '../LogInPage/LogInPage.html';
@@ -1815,10 +1817,7 @@
 
         // ---- Logout ----
         function handleLogout() {
-            // Only clear auth keys: preserve notification timestamps so badges survive
-            // login/logout cycles on the same browser
-            ['admin_id', 'admin_email', 'admin_role'].forEach(k => localStorage.removeItem(k));
-            sessionStorage.clear();
+            clearAuthSession();
             window.location.href = '../LogInPage/LogInPage.html';
         }
 
@@ -1880,22 +1879,17 @@
 
         // ---- Fetch Recent Reports ----
         async function fetchRecentReports() {
-            const { data, error } = await db
-                .from('Report')
-                .select(`
-                    *,
-                    Facility ( name )
-                `)
-                .eq('status', 'Pending')
-                .order('created_at', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/overview', { redirectOn401: true });
+                allDashboardReports = (payload.pendingReports || []).map(r => ({
+                    ...r,
+                    Facility: { name: r.facility_name || 'Unknown' }
+                }));
+                currentDashboardReportPage = 1;
+                renderRecentReports();
+            } catch (error) {
                 console.error('Error fetching recent reports:', error);
-                return;
             }
-            allDashboardReports = data || [];
-            currentDashboardReportPage = 1;
-            renderRecentReports();
         }
 
         function renderRecentReports() {
@@ -1919,7 +1913,8 @@
 
             paginated.forEach(r => {
                 const reportIdFmt = 'REP-' + r.report_id.toString().padStart(3, '0');
-                const facilityName = r.Facility ? r.Facility.name : 'Unknown';
+                const facilityName = escapeHtml(r.Facility ? r.Facility.name : 'Unknown');
+                const descSafe = escapeHtml(r.issue_description);
                 const reportDate = formatDisplayDate(r.created_at);
 
                 const tr = document.createElement('tr');
@@ -1927,8 +1922,8 @@
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${reportIdFmt}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${r.issue_description}">${r.issue_description}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${reportDate}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
                 `;
                 container.appendChild(tr);
             });
@@ -1936,43 +1931,28 @@
 
         window.resolveReport = async function (reportId) {
             if (!confirm('Mark this report as resolved?')) return;
-            const { data, error } = await db
-                .from('Report')
-                .update({ status: 'Resolved', admin_id: currentAdmin.id })
-                .eq('report_id', reportId)
-                .select('user_id');
-
-            if (!error) {
-                if (data && data.length > 0 && data[0].user_id) {
-                    db.functions.invoke('send-push-notification', {
-                        body: { target: 'user', target_user_id: data[0].user_id, payload: { title: 'Report Resolved', body: 'Your facility report has been resolved by Admin.' } }
-                    }).catch(e => console.error('Push error:', e));
-                }
+            try {
+                await api.post(`/api/admin/reports/${encodeURIComponent(reportId)}/resolve`, {}, { redirectOn401: true });
                 fetchRecentReports();
-            } else {
+            } catch {
                 showToast('Error resolving report.', 'error');
             }
         }
 
         // ---- Fetch Recent Bookings ----
         async function fetchRecentBookings() {
-            const { data, error } = await db
-                .from('Booking')
-                .select(`
-                    *,
-                    User ( email ),
-                    Facility ( name )
-                `)
-                .order('created_at', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/overview', { redirectOn401: true });
+                allDashboardBookings = (payload.recentBookings || []).map(b => ({
+                    ...b,
+                    User: { email: b.user_email || 'Unknown' },
+                    Facility: { name: b.facility_name || 'Unknown' }
+                }));
+                currentDashboardBookingPage = 1;
+                renderRecentBookings();
+            } catch (error) {
                 console.error('Error fetching recent bookings:', error);
-                return;
             }
-
-            allDashboardBookings = data || [];
-            currentDashboardBookingPage = 1;
-            renderRecentBookings();
         }
 
         function renderRecentBookings() {
@@ -1995,8 +1975,8 @@
             renderPaginationControls('dashboard-bookings-pagination', currentDashboardBookingPage, totalPages, 'changeDashboardBookingPage');
 
             paginated.forEach(b => {
-                const userEmail = b.User ? b.User.email : 'Unknown';
-                const facilityName = b.Facility ? b.Facility.name : 'Unknown';
+                const userEmail = escapeHtml(b.User ? b.User.email : 'Unknown');
+                const facilityName = escapeHtml(b.Facility ? b.Facility.name : 'Unknown');
                 const bookingDate = formatDisplayDate(b.date);
                 let statusHtml = '';
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
@@ -2020,10 +2000,10 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${b.invoice_number || 'ΓÇö'}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(b.invoice_number || '-')}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${userEmail}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-primary-teal font-medium">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${bookingDate}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(bookingDate)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 flex items-center min-h-[56px]">${statusHtml}</td>
                 `;
                 container.appendChild(tr);
@@ -2081,30 +2061,18 @@
         }
 
         async function fetchAdminBookings() {
-            const { data, error } = await db
-                .from('Booking')
-                .select(`
-                    booking_id,
-                    num_of_participant,
-                    date,
-                    end_date,
-                    invoice_number,
-                    created_at,
-                    status,
-                    cancel_reason,
-                    User ( email ),
-                    Facility ( name )
-                `)
-                .order('created_at', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/bookings', { redirectOn401: true });
+                allAdminBookings = (payload.bookings || []).map(b => ({
+                    ...b,
+                    User: { email: b.user_email || 'Unknown' },
+                    Facility: { name: b.facility_name || 'Unknown' }
+                }));
+                updateNavBadges();
+                renderAdminBookings();
+            } catch (error) {
                 console.error('Error fetching admin bookings:', error);
-                return;
             }
-
-            allAdminBookings = data;
-            updateNavBadges();
-            renderAdminBookings();
         }
 
         function renderAdminBookings() {
@@ -2206,12 +2174,12 @@
                     actionHtml = ''; // No action for passed
                 } else if (g.status === 'Confirmed') {
                     statusHtml = `<span class="${baseStyle} text-primary-teal">CONFIRMED</span>`;
-                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminCancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1 rounded text-[10px] font-bold transition-all uppercase">CANCEL</button></td>`;
+                    actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminCancelBooking('${g.invoice}')" class="border border-red-200 hover:bg-[#e53e3e] hover:text-white hover:border-[#e53e3e] text-red-500 px-3 py-1.5 rounded text-xs font-semibold transition-all">Cancel</button></td>`;
                 } else if (g.status === 'Cancelled') {
                     statusHtml = `<div class="flex flex-col gap-1 items-start"><span class="${baseStyle} text-red-500">CANCELLED</span></div>`;
                     if (g.cancel_reason && g.cancel_reason !== 'null' && g.cancel_reason !== 'undefined' && g.cancel_reason.trim() !== '') {
                         const safeReason = g.cancel_reason.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-[10px] font-bold transition-all uppercase shadow-sm">REASON</button></td>`;
+                        actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="viewCancelReason('${safeReason}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1.5 rounded text-xs font-semibold transition-all shadow-sm">Reason</button></td>`;
                     } else {
                         actionHtml = `<td class="px-2 sm:px-6 py-2 sm:py-4"></td>`;
                     }
@@ -2230,11 +2198,11 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${g.invoice}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${g.userEmail}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${g.facility}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-500">${bookingDateDisplay}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${eventDateDisplay}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">${escapeHtml(g.invoice)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(g.userEmail)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${escapeHtml(g.facility)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-500">${escapeHtml(bookingDateDisplay)}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(eventDateDisplay)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4">${statusHtml}</td>
                     ${actionHtml}
                 `;
@@ -2269,23 +2237,14 @@
                 return;
             }
 
-            const { data, error } = await db
-                .from('Booking')
-                .update({ status: 'Cancelled', cancel_reason: reason })
-                .eq('invoice_number', invoiceToCancel)
-                .select('user_id');
-
-            if (error) {
-                showToast('Failed to cancel booking: ' + error.message, 'error');
-            } else {
-                if (data && data.length > 0 && data[0].user_id) {
-                    db.functions.invoke('send-push-notification', {
-                        body: { target: 'user', target_user_id: data[0].user_id, payload: { title: 'Booking Cancelled', body: `Your booking ${invoiceToCancel} was cancelled by Admin.` } }
-                    }).catch(e => console.error('Push error:', e));
-                }
+            try {
+                await api.post(`/api/admin/bookings/${encodeURIComponent(invoiceToCancel)}/cancel`, { reason }, { redirectOn401: true });
                 closeCancelModal();
+                showToast('Booking cancelled successfully.', 'success');
                 fetchAdminBookings();
                 fetchRecentBookings();
+            } catch (error) {
+                showToast('Failed to cancel booking: ' + error.message, 'error');
             }
         });
 
@@ -2337,34 +2296,13 @@
         }
 
         window.fetchAdminFacilities = async function () {
-            const { data, error } = await db.from('Facility').select('*').order('name');
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/facilities', { redirectOn401: true });
+                allAdminFacilities = payload.facilities || [];
+                renderAdminFacilities();
+            } catch (error) {
                 console.error('Error fetching admin facilities:', error);
-                return;
             }
-
-            const today = new Date().toISOString().split('T')[0];
-            const { data: bookings } = await db
-                .from('Booking')
-                .select('facility_id, num_of_participant, time_slot')
-                .eq('status', 'Confirmed')
-                .gte('end_date', today)
-                .lte('date', today);
-
-            const activeCounts = {};
-            if (bookings) {
-                bookings.forEach(b => {
-                    if (isCurrentTimeInSlot(b.time_slot)) {
-                        activeCounts[b.facility_id] = (activeCounts[b.facility_id] || 0) + (b.num_of_participant || 0);
-                    }
-                });
-            }
-
-            allAdminFacilities = data.map(f => ({
-                ...f,
-                current_capacity: activeCounts[f.facility_id] || 0
-            }));
-            renderAdminFacilities();
         }
 
         window.renderAdminFacilities = function () {
@@ -2411,6 +2349,11 @@
                     'In Maintenance': { color: 'text-yellow-600', icon: 'alert-triangle' }
                 };
                 const status = statusConfig[f.status] || { color: 'text-gray-500', icon: 'help-circle' };
+                const facName = escapeHtml(f.name);
+                const facLocation = escapeHtml(f.location);
+                const facType = escapeHtml(f.type);
+                const facStatus = escapeHtml(f.status);
+                const facImg = escapeHtml(f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image+Available');
 
                 const card = document.createElement('div');
                 card.className = 'facility-card bg-white border border-gray-100 rounded-xl p-6 flex flex-col md:flex-row items-center gap-8 hover:shadow-md transition-all group';
@@ -2418,26 +2361,26 @@
                 card.innerHTML = `
                     <!-- Left: Image -->
                     <div class="w-full md:w-64 h-40 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden relative border border-gray-100">
-                        <img src="${f.image_url || 'https://placehold.co/600x400/eeeeee/999999?text=No+Image+Available'}" 
-                             alt="${f.name}" 
+                        <img src="${facImg}" 
+                             alt="${facName}" 
                              class="absolute inset-0 w-full h-full object-cover">
                     </div>
 
                     <!-- Middle: Info -->
                     <div class="flex-1 flex flex-col gap-3">
-                        <h4 class="text-lg font-bold text-primary-blue">${f.name}</h4>
+                        <h4 class="text-lg font-bold text-primary-blue">${facName}</h4>
                         
                         <div class="flex flex-col gap-2">
                             <!-- Location -->
                             <div class="flex items-center gap-2.5 text-gray-500 text-[13px]">
                                 <i data-lucide="map-pin" class="w-4 h-4 opacity-70"></i>
-                                <span>${f.location}</span>
+                                <span>${facLocation}</span>
                             </div>
                             
                             <!-- Category -->
                             <div class="flex items-center gap-2.5 text-gray-500 text-[13px]">
                                 <i data-lucide="grid" class="w-4 h-4 opacity-70"></i>
-                                <span>Category: ${f.type}</span>
+                                <span>Category: ${facType}</span>
                             </div>
                             
                             <!-- Max Capacity -->
@@ -2455,20 +2398,20 @@
                             <!-- Status -->
                             <div class="flex items-center gap-2.5 text-[13px] ${status.color} font-medium mt-1">
                                 <i data-lucide="${status.icon}" class="w-4 h-4"></i>
-                                <span>Status: ${f.status}</span>
+                                <span>Status: ${facStatus}</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Right: Button -->
-                    <div class="w-full md:w-32 flex-shrink-0 flex flex-col gap-3 mt-4 md:mt-0 items-stretch">
+                    <div class="w-full md:w-32 flex-shrink-0 flex flex-row md:flex-col gap-2.5 mt-4 md:mt-0 items-stretch">
                         <button onclick="adminEditFacility(${f.facility_id})" 
-                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-8 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all tracking-wide uppercase shadow-sm">
-                            EDIT
+                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-5 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                            Edit
                         </button>
-                        <button onclick="adminDeleteFacility(${f.facility_id}, '${f.name.replace(/'/g, "\\'")}')" 
-                                class="w-full bg-red-500 hover:bg-red-600 text-white px-8 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
-                            DELETE
+                        <button onclick="adminDeleteFacility(${f.facility_id}, '${facName.replace(/'/g, '&#39;')}')" 
+                                class="w-full bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                            Delete
                         </button>
                     </div>
                 `;
@@ -2502,43 +2445,31 @@
         }
 
         async function uploadFacilityImage(file) {
-            const fileName = `facility_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`;
-            const { data, error } = await db.storage.from('facility-images').upload(fileName, file);
-            if (error) throw error;
-            const { data: urlData } = db.storage.from('facility-images').getPublicUrl(fileName);
-            return urlData.publicUrl;
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '');
+            const fileName = `facility_${Date.now()}_${safeName}`;
+            const uploaded = await api.uploadImage('facility-images', fileName, file);
+            return uploaded.publicUrl;
         }
 
         async function resolveFacilityImage(fileInputId) {
             const fileInput = document.getElementById(fileInputId);
             if (fileInput.files && fileInput.files[0]) {
-                try {
-                    return await uploadFacilityImage(fileInput.files[0]);
-                } catch (e) {
-                    console.warn('Image upload failed:', e.message);
-                    return null;
-                }
+                return await uploadFacilityImage(fileInput.files[0]);
             }
             return null;
         }
 
         async function uploadAnnouncementImage(file) {
-            const fileName = `announcement_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`;
-            const { data, error } = await db.storage.from('announcement-images').upload(fileName, file);
-            if (error) throw error;
-            const { data: urlData } = db.storage.from('announcement-images').getPublicUrl(fileName);
-            return urlData.publicUrl;
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '');
+            const fileName = `announcement_${Date.now()}_${safeName}`;
+            const uploaded = await api.uploadImage('announcement-images', fileName, file);
+            return uploaded.publicUrl;
         }
 
         async function resolveAnnouncementImage(fileInputId) {
             const fileInput = document.getElementById(fileInputId);
             if (fileInput.files && fileInput.files[0]) {
-                try {
-                    return await uploadAnnouncementImage(fileInput.files[0]);
-                } catch (e) {
-                    console.warn('Image upload failed:', e.message);
-                    return null;
-                }
+                return await uploadAnnouncementImage(fileInput.files[0]);
             }
             return null;
         }
@@ -2573,24 +2504,22 @@
                 return;
             }
 
-            const imageUrl = await resolveFacilityImage('fac-image-file');
+            try {
+                const imageUrl = await resolveFacilityImage('fac-image-file');
+                await api.post('/api/admin/facilities', {
+                    name,
+                    type,
+                    status,
+                    location,
+                    max_capacity: capacity,
+                    image_url: imageUrl,
+                }, { redirectOn401: true });
 
-            const { error } = await db.from('Facility').insert({
-                admin_id: currentAdmin.id,
-                name,
-                type,
-                status,
-                location,
-                max_capacity: capacity,
-                image_url: imageUrl
-            });
-
-            if (error) {
-                showToast('Failed to add facility: ' + error.message, 'error');
-            } else {
                 closeFacilityModal();
                 showToast('Facility added successfully!', 'success');
                 fetchAdminFacilities();
+            } catch (error) {
+                showToast('Failed to add facility: ' + error.message, 'error');
             }
         }
 
@@ -2711,44 +2640,16 @@
         }
 
         window.adminToggleClosure = async function (facilityId, dateStr, timeSlot, isAlreadyClosed) {
-            // Optimistic UI updates could go here, but re-rendering is safer to get the fresh ID
-            if (isAlreadyClosed) {
-                // Delete closure
-                const { error } = await db.from('Facility_Closure').delete()
-                    .eq('facility_id', facilityId)
-                    .eq('date', dateStr)
-                    .in('time_slot', [timeSlot, '07:00 am - 07:00 pm']);
-                if (error) showToast('Failed to open slot: ' + error.message, 'error');
-            } else {
-                // Insert closure
-                let adminId = parseInt(sessionStorage.getItem('admin_id') || localStorage.getItem('admin_id'), 10);
-
-                // Fail-safe: Verify if the admin ID actually exists in the database
-                if (adminId) {
-                    const { data: adminExists } = await db.from('Admin').select('admin_id').eq('admin_id', adminId).maybeSingle();
-                    if (!adminExists) adminId = null; // Mark as invalid if it doesn't exist
-                }
-
-                // If invalid or empty, find ANY valid admin as fallback
-                if (!adminId) {
-                    const { data: firstAdmin } = await db.from('Admin').select('admin_id').limit(1).maybeSingle();
-                    if (firstAdmin) adminId = firstAdmin.admin_id;
-                }
-
-                const payload = {
-                    facility_id: facilityId,
+            try {
+                await api.post('/api/admin/closures/toggle', {
+                    facilityId,
                     date: dateStr,
-                    time_slot: timeSlot,
-                    reason: 'Admin Closed'
-                };
-                if (adminId) {
-                    payload.admin_id = adminId;
-                }
-
-                const { error } = await db.from('Facility_Closure').insert([payload]);
-                if (error) showToast('Failed to close slot: ' + error.message, 'error');
+                    timeSlot,
+                    isAlreadyClosed,
+                }, { redirectOn401: true });
+            } catch (error) {
+                showToast((isAlreadyClosed ? 'Failed to open slot: ' : 'Failed to close slot: ') + error.message, 'error');
             }
-            // Re-render
             renderAdminAvailability(facilityId);
         }
 
@@ -2779,25 +2680,26 @@
                 weekDates.push(date);
             }
 
-            // Fetch Bookings and Closures in this range
-            const { data: bookings } = await db.from('Booking')
-                .select('*')
-                .eq('facility_id', facilityId)
-                .neq('status', 'Cancelled')
-                .gte('date', toLocalDateStrAdmin(monday))
-                .lte('date', toLocalDateStrAdmin(sunday));
+            let bookings = [];
+            let closures = [];
+            try {
+                const slotPayload = await api.get(
+                    `/api/admin/facilities/${encodeURIComponent(facilityId)}/slots?from=${encodeURIComponent(toLocalDateStrAdmin(monday))}&to=${encodeURIComponent(toLocalDateStrAdmin(sunday))}`,
+                    { redirectOn401: true }
+                );
+                bookings = slotPayload.bookings || [];
+                closures = slotPayload.closures || [];
+            } catch (err) {
+                console.error('Error loading admin availability:', err);
+                gridBody.innerHTML = '<div class="p-8 text-center text-xs text-red-500">Failed to load slots.</div>';
+                return;
+            }
 
-            const { data: closures } = await db.from('Facility_Closure')
-                .select('*')
-                .eq('facility_id', facilityId)
-                .gte('date', toLocalDateStrAdmin(monday))
-                .lte('date', toLocalDateStrAdmin(sunday));
-
+            // Canonical 8 x 1.5-hour slots (matching User Booking grid 1:1)
             const timeSlots = [
-                '07:00 am - 08:00 am', '08:00 am - 10:00 am', '10:00 am - 12:00 pm',
-                '12:00 pm - 02:00 pm', '02:00 pm - 04:00 pm', '04:00 pm - 06:00 pm',
-                '06:00 pm - 07:00 pm', '07:00 pm - 08:00 pm', '08:00 pm - 10:00 pm',
-                '10:00 pm - 11:00 pm'
+                '07:00 am - 08:30 am', '08:30 am - 10:00 am', '10:00 am - 11:30 am',
+                '11:30 am - 01:00 pm', '01:00 pm - 02:30 pm', '02:30 pm - 04:00 pm',
+                '04:00 pm - 05:30 pm', '05:30 pm - 07:00 pm'
             ];
 
             // Render Header
@@ -2901,10 +2803,18 @@
                         bgClass = 'bg-gray-100 text-gray-400 cursor-not-allowed cursor-default';
                         text = 'Passed';
                     } else {
-                        // Check exact Closures (including full day 07:00 am - 07:00 pm fallback support)
-                        isAlreadyClosed = closures && closures.some(c =>
-                            c.date === dateStr && (c.time_slot === slot || c.time_slot === '07:00 am - 07:00 pm')
-                        );
+                        // Check closures by exact match, full day, or time-range overlap
+                        isAlreadyClosed = closures && closures.some(c => {
+                            if (c.date !== dateStr) return false;
+                            if (c.time_slot === slot || c.time_slot === '07:00 am - 07:00 pm') return true;
+                            if (c.time_slot && c.time_slot.includes(' - ')) {
+                                const [cStart, cEnd] = c.time_slot.split(' - ');
+                                const [sStart, sEnd] = slot.split(' - ');
+                                return parseTimeMinsAdmin(sStart) < parseTimeMinsAdmin(cEnd) &&
+                                       parseTimeMinsAdmin(sEnd) > parseTimeMinsAdmin(cStart);
+                            }
+                            return false;
+                        });
 
                         // Check Bookings
                         isAlreadyBooked = bookings && bookings.some(b => isSlotBooked(dateStr, slot, b));
@@ -2988,28 +2898,25 @@
                 return;
             }
 
-            const imageUrl = await resolveFacilityImage('edit-fac-image-file');
+            try {
+                const imageUrl = await resolveFacilityImage('edit-fac-image-file');
+                const updatePayload = {
+                    name,
+                    type,
+                    status,
+                    location,
+                    max_capacity: capacity,
+                };
+                if (imageUrl) {
+                    updatePayload.image_url = imageUrl;
+                }
 
-            // Build update payload ΓÇö only include image_url if a new image was uploaded
-            const updatePayload = {
-                name,
-                type,
-                status,
-                location,
-                max_capacity: capacity,
-            };
-            if (imageUrl) {
-                updatePayload.image_url = imageUrl;
-            }
-
-            const { error } = await db.from('Facility').update(updatePayload).eq('facility_id', id);
-
-            if (error) {
-                showToast('Failed to update facility: ' + error.message, 'error');
-            } else {
+                await api.put(`/api/admin/facilities/${encodeURIComponent(id)}`, updatePayload, { redirectOn401: true });
                 closeEditFacilityModal();
                 showToast('Facility updated successfully!', 'success');
                 fetchAdminFacilities();
+            } catch (error) {
+                showToast('Failed to update facility: ' + error.message, 'error');
             }
         }
 
@@ -3020,13 +2927,12 @@
                 'Delete',
                 'bg-red-500 hover:bg-red-600',
                 async () => {
-                    const { error } = await db.from('Facility').delete().eq('facility_id', id);
-
-                    if (error) {
-                        showToast('Failed to delete facility: ' + error.message, 'error');
-                    } else {
+                    try {
+                        await api.del(`/api/admin/facilities/${encodeURIComponent(id)}`, { redirectOn401: true });
                         showToast('Facility deleted successfully.', 'success');
                         fetchAdminFacilities();
+                    } catch (error) {
+                        showToast('Failed to delete facility: ' + error.message, 'error');
                     }
                 }
             );
@@ -3102,26 +3008,17 @@
         }
 
         window.fetchAdminAllReports = async function () {
-            const { data, error } = await db
-                .from('Report')
-                .select(`
-                    report_id,
-                    issue_description,
-                    created_at,
-                    status,
-                    image_proof,
-                    Facility ( name )
-                `)
-                .order('created_at', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/reports', { redirectOn401: true });
+                allAdminReports = (payload.reports || []).map(r => ({
+                    ...r,
+                    Facility: { name: r.facility_name || 'Unknown' }
+                }));
+                updateNavBadges();
+                renderAdminReports();
+            } catch (error) {
                 console.error('Error fetching admin reports:', error);
-                return;
             }
-
-            allAdminReports = data;
-            updateNavBadges();
-            renderAdminReports();
         }
 
         // ---- Nav Notification Badges ----
@@ -3202,35 +3099,35 @@
             const aid = currentAdmin.id;
             const now = new Date().toISOString();
 
-            // First-time initialization: set timestamps to NOW so all existing
-            // items are considered "seen". Only items created AFTER this moment
-            // will show as new. This only runs once because logout no longer
-            // clears localStorage, so the key persists across sessions.
             if (!localStorage.getItem(`admin_${aid}_last_seen_confirmed`)) localStorage.setItem(`admin_${aid}_last_seen_confirmed`, now);
             if (!localStorage.getItem(`admin_${aid}_last_seen_cancelled`)) localStorage.setItem(`admin_${aid}_last_seen_cancelled`, now);
             if (!localStorage.getItem(`admin_${aid}_last_seen_pending_reports`)) localStorage.setItem(`admin_${aid}_last_seen_pending_reports`, now);
 
-            // Fetch lightweight booking data for badge counting (must include created_at)
-            const { data: bookings } = await db
-                .from('Booking')
-                .select('booking_id, status, created_at')
-                .order('created_at', { ascending: false });
+            try {
+                const [bookingsPayload, reportsPayload] = await Promise.all([
+                    api.get('/api/admin/bookings', { redirectOn401: true }),
+                    api.get('/api/admin/reports', { redirectOn401: true }),
+                ]);
 
-            if (bookings && allAdminBookings.length === 0) {
-                allAdminBookings = bookings;
+                if (bookingsPayload?.bookings && allAdminBookings.length === 0) {
+                    allAdminBookings = bookingsPayload.bookings.map(b => ({
+                        ...b,
+                        User: { email: b.user_email || 'Unknown' },
+                        Facility: { name: b.facility_name || 'Unknown' }
+                    }));
+                }
+
+                if (reportsPayload?.reports && allAdminReports.length === 0) {
+                    allAdminReports = reportsPayload.reports.map(r => ({
+                        ...r,
+                        Facility: { name: r.facility_name || 'Unknown' }
+                    }));
+                }
+
+                updateNavBadges();
+            } catch (err) {
+                console.error('Badge prefetch error:', err);
             }
-
-            // Fetch lightweight report data for badge counting (must include created_at)
-            const { data: reports } = await db
-                .from('Report')
-                .select('report_id, status, created_at')
-                .order('created_at', { ascending: false });
-
-            if (reports && allAdminReports.length === 0) {
-                allAdminReports = reports;
-            }
-
-            updateNavBadges();
         }
 
 
@@ -3264,14 +3161,13 @@
             renderPaginationControls('admin-report-pagination', currentAdminReportPage, totalPages, 'changeAdminReportPage');
 
             if (filtered.length === 0) {
-                container.innerHTML = `<tr><td colspan="${currentAdminReportTab === 'Resolved' ? 5 : 6}" class="py-12 text-center text-sm text-gray-400 border-none">No records found.</td></tr>`;
+                container.innerHTML = `<tr><td colspan="${currentAdminReportTab === 'Resolved' ? 6 : 7}" class="py-12 text-center text-sm text-gray-400 border-none">No records found.</td></tr>`;
                 return;
             }
 
-            const baseStyle = "border px-4 py-1.5 rounded text-[10px] font-bold uppercase inline-block text-center";
-
             paginatedReports.forEach(r => {
-                const facilityName = r.Facility ? r.Facility.name : 'Unknown';
+                const facilityName = escapeHtml(r.Facility ? r.Facility.name : 'Unknown');
+                const descSafe = escapeHtml(r.issue_description);
                 const reportDate = formatDisplayDate(r.created_at);
 
                 const baseStyle = "font-bold uppercase inline-block text-[10px]";
@@ -3284,11 +3180,12 @@
 
                 let proofHtml = `<span class="text-xs text-gray-400">No Image</span>`;
                 if (r.image_proof) {
-                    proofHtml = `<a href="${r.image_proof}" target="_blank" class="text-primary-blue hover:underline text-[10px] font-medium flex items-center gap-1"><i data-lucide="image" class="w-3 h-3"></i> VIEW</a>`;
+                    const safeProof = escapeHtml(r.image_proof);
+                    proofHtml = `<button type="button" onclick="openAdminImageLightbox('${safeProof}')" class="text-primary-blue hover:underline text-xs font-medium inline-flex items-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> View</button>`;
                 }
 
                 const actionHtml = r.status === 'Pending'
-                    ? `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminResolveFullReport(${r.report_id})" class="border border-teal-200 hover:bg-primary-teal hover:text-white hover:border-primary-teal text-primary-teal px-3 py-1 rounded text-[10px] font-bold transition-all uppercase">RESOLVE</button></td>`
+                    ? `<td class="px-2 sm:px-6 py-2 sm:py-4"><button onclick="adminResolveFullReport(${r.report_id})" class="bg-primary-teal hover:bg-teal-700 text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors shadow-sm">Resolve</button></td>`
                     : '';
 
                 const tr = document.createElement('tr');
@@ -3296,8 +3193,8 @@
                 tr.innerHTML = `
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-bold text-primary-blue text-xs">REP-${r.report_id.toString().padStart(3, '0')}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4 font-medium text-primary-teal text-xs">${facilityName}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${r.issue_description}">${r.issue_description}</td>
-                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${reportDate}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600 max-w-xs truncate" title="${descSafe}">${descSafe}</td>
+                    <td class="px-2 sm:px-6 py-2 sm:py-4 text-xs text-gray-600">${escapeHtml(reportDate)}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4">${proofHtml}</td>
                     <td class="px-2 sm:px-6 py-2 sm:py-4">${statusHtml}</td>
                     ${actionHtml}
@@ -3314,23 +3211,13 @@
                 'Resolve',
                 'bg-primary-teal hover:bg-teal-700',
                 async () => {
-                    const { data, error } = await db
-                        .from('Report')
-                        .update({ status: 'Resolved' })
-                        .eq('report_id', reportId)
-                        .select('user_id');
-
-                    if (error) {
-                        showToast('Failed to resolve report: ' + error.message, 'error');
-                    } else {
-                        if (data && data.length > 0 && data[0].user_id) {
-                            db.functions.invoke('send-push-notification', {
-                                body: { target: 'user', target_user_id: data[0].user_id, payload: { title: 'Report Resolved', body: 'Your facility report has been resolved by Admin.' } }
-                            }).catch(e => console.error('Push error:', e));
-                        }
+                    try {
+                        await api.post(`/api/admin/reports/${encodeURIComponent(reportId)}/resolve`, {}, { redirectOn401: true });
                         showToast('Report marked as resolved.', 'success');
                         fetchAdminAllReports();
                         fetchRecentReports();
+                    } catch (error) {
+                        showToast('Failed to resolve report: ' + error.message, 'error');
                     }
                 },
                 'help-circle', 'bg-yellow-100', 'text-yellow-500'
@@ -3339,6 +3226,30 @@
 
         // ---- Generate Report Chart Logic ----
         let facilityUsageChartInstance = null;
+
+        window.switchAnalyticsView = function (view) {
+            const usagePanel = document.getElementById('analytics-panel-usage');
+            const issuesPanel = document.getElementById('analytics-panel-issues');
+            const btnUsage = document.getElementById('analytics-switch-usage');
+            const btnIssues = document.getElementById('analytics-switch-issues');
+            const activeCls = ['bg-white', 'text-primary-blue', 'shadow-sm', 'font-semibold'];
+            const inactiveCls = ['text-gray-500', 'hover:text-gray-800', 'font-medium'];
+
+            if (view === 'issues') {
+                if (usagePanel) usagePanel.classList.add('hidden');
+                if (issuesPanel) issuesPanel.classList.remove('hidden');
+                if (btnIssues) { btnIssues.classList.add(...activeCls); btnIssues.classList.remove(...inactiveCls); }
+                if (btnUsage) { btnUsage.classList.remove(...activeCls); btnUsage.classList.add(...inactiveCls); }
+                if (issuesChartInstance) requestAnimationFrame(() => issuesChartInstance.resize());
+            } else {
+                if (issuesPanel) issuesPanel.classList.add('hidden');
+                if (usagePanel) usagePanel.classList.remove('hidden');
+                if (btnUsage) { btnUsage.classList.add(...activeCls); btnUsage.classList.remove(...inactiveCls); }
+                if (btnIssues) { btnIssues.classList.remove(...activeCls); btnIssues.classList.add(...inactiveCls); }
+                if (facilityUsageChartInstance) requestAnimationFrame(() => facilityUsageChartInstance.resize());
+            }
+            lucide.createIcons();
+        };
 
         window.populateReportFilters = async function () {
             const yearSelect = document.getElementById('report-year');
@@ -3350,26 +3261,34 @@
                     yearSelect.appendChild(opt);
                 }
             }
-            const { data: facilities } = await db.from('Facility').select('name, type');
-            if (facilities) {
-                window.allFacilitiesData = facilities;
-                onFacilityTypeFilterChange();
-            }
-            const { data: users } = await db.from('User').select('email');
-            if (users) {
-                const datalist = document.getElementById('report-email-list');
-                if (datalist) {
-                    datalist.innerHTML = '';
-                    users.forEach(u => { const opt = document.createElement('option'); opt.value = u.email; datalist.appendChild(opt); });
+            try {
+                const [facPayload, usersPayload] = await Promise.all([
+                    api.get('/api/admin/facilities', { redirectOn401: true }),
+                    api.get('/api/admin/users/emails', { redirectOn401: true }),
+                ]);
+                if (facPayload?.facilities) {
+                    window.allFacilitiesData = facPayload.facilities;
+                    onFacilityTypeFilterChange();
                 }
+                if (usersPayload?.emails) {
+                    const datalist = document.getElementById('report-email-list');
+                    if (datalist) {
+                        datalist.innerHTML = '';
+                        usersPayload.emails.forEach(email => {
+                            const opt = document.createElement('option');
+                            opt.value = email;
+                            datalist.appendChild(opt);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading report filters:', err);
             }
-            const filters = ['report-month', 'report-year', 'report-specific-date', 'report-user-email', 'report-facility-type', 'report-facility-name', 'report-time-slot'];
-            filters.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) { el.addEventListener('change', updateGenerateButtonState); el.addEventListener('input', updateGenerateButtonState); }
-            });
-            const typeSelect = document.getElementById('report-facility-type');
-            if (typeSelect) typeSelect.addEventListener('change', onFacilityTypeFilterChange);
+            if (!window._reportFilterListenersBound) {
+                window._reportFilterListenersBound = true;
+                const typeSelect = document.getElementById('report-facility-type');
+                if (typeSelect) typeSelect.addEventListener('change', onFacilityTypeFilterChange);
+            }
             updateGenerateButtonState();
             // Also initialise the Issues Report panel filters
             populateIssueReportFilters();
@@ -3398,45 +3317,60 @@
             const month = document.getElementById('report-month')?.value;
             const year = document.getElementById('report-year')?.value;
             const specificDate = document.getElementById('report-specific-date')?.value;
+            const bookingStatus = document.getElementById('report-booking-status')?.value;
             const userEmail = document.getElementById('report-user-email')?.value.trim();
             const facilityType = document.getElementById('report-facility-type')?.value;
             const facilityName = document.getElementById('report-facility-name')?.value;
             const timeSlot = document.getElementById('report-time-slot')?.value;
-            return !!(month || year || specificDate || userEmail || facilityType || facilityName || timeSlot);
+            return !!(month || year || specificDate || (bookingStatus && bookingStatus !== 'active_passed') || userEmail || facilityType || facilityName || timeSlot);
         };
 
         window.updateGenerateButtonState = function () {
             const btn = document.getElementById('btn-generate-report');
             const helperText = document.getElementById('report-filter-helper');
-            if (!btn || !helperText) return;
-            if (hasActiveFilters()) {
+            if (btn) {
                 btn.disabled = false;
                 btn.classList.remove('opacity-50', 'cursor-not-allowed');
-                helperText.classList.add('hidden');
-            } else {
-                btn.disabled = true;
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-                helperText.classList.remove('hidden');
             }
+            if (helperText) helperText.classList.add('hidden');
+        };
+
+        window.resetUsageReportFilters = function () {
+            ['report-month', 'report-year', 'report-specific-date', 'report-facility-type', 'report-facility-name', 'report-time-slot', 'report-user-email'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    if (el._flatpickr) el._flatpickr.clear(false);
+                }
+            });
+            const statusEl = document.getElementById('report-booking-status');
+            if (statusEl) statusEl.value = 'active_passed';
+            onFacilityTypeFilterChange();
+
+            const chipsEl = document.getElementById('report-active-filters');
+            if (chipsEl) { chipsEl.innerHTML = ''; chipsEl.classList.add('hidden'); }
+            const kpiRow = document.getElementById('report-kpi-row');
+            if (kpiRow) kpiRow.innerHTML = '';
+            const chartContainer = document.getElementById('report-chart-container');
+            if (chartContainer) chartContainer.classList.add('hidden');
+            const chartEmpty = document.getElementById('report-chart-empty');
+            if (chartEmpty) {
+                chartEmpty.innerHTML = '<i data-lucide="bar-chart-3" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">Click <strong>Generate Report</strong> to view all-time usage or apply filters above.</p>';
+                chartEmpty.classList.remove('hidden');
+                lucide.createIcons();
+            }
+            const btnPrint = document.getElementById('btn-print-report');
+            if (btnPrint) btnPrint.disabled = true;
         };
 
         window.clearReportFilter = function (filterId) {
             const el = document.getElementById(filterId);
             if (el) {
-                el.value = '';
+                el.value = filterId === 'report-booking-status' ? 'active_passed' : '';
                 if (el._flatpickr) el._flatpickr.clear(false);
                 if (filterId === 'report-facility-type') onFacilityTypeFilterChange();
             }
-            updateGenerateButtonState();
-            if (hasActiveFilters()) {
-                generateFacilityUsageReport();
-            } else {
-                document.getElementById('report-active-filters').classList.add('hidden');
-                document.getElementById('report-chart-container').classList.add('hidden');
-                document.getElementById('report-chart-empty').classList.remove('hidden');
-                const btnPrint = document.getElementById('btn-print-report');
-                if (btnPrint) btnPrint.disabled = true;
-            }
+            generateFacilityUsageReport();
         };
 
         function doesBookingOverlapSlot(bookingSlot, gridSlot) {
@@ -3458,175 +3392,261 @@
             return parseTimeMins(bStartStr) < parseTimeMins(gEndStr) && parseTimeMins(bEndStr) > parseTimeMins(gStartStr);
         }
 
+        function getBookingStatusLabel(val) {
+            const map = {
+                'active_passed': 'Confirmed & Passed',
+                'Confirmed': 'Confirmed Only',
+                'Passed': 'Passed Only',
+                'Cancelled': 'Cancelled Only',
+                'all': 'All Statuses'
+            };
+            return map[val] || val;
+        }
+
         function buildFilterSummaryText() {
             const monthVal = document.getElementById('report-month').value;
             const yearVal = document.getElementById('report-year').value;
             const specificDate = document.getElementById('report-specific-date').value;
+            const bookingStatus = document.getElementById('report-booking-status')?.value || 'active_passed';
             const userEmail = document.getElementById('report-user-email').value.trim();
             const facilityType = document.getElementById('report-facility-type').value;
             const facilityName = document.getElementById('report-facility-name').value;
             const timeSlot = document.getElementById('report-time-slot').value;
             const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
             let parts = [];
+            if (bookingStatus !== 'active_passed') parts.push(`Status: ${getBookingStatusLabel(bookingStatus)}`);
             if (userEmail) parts.push(`User: ${userEmail}`);
             if (facilityName) parts.push(`Facility: ${facilityName}`);
             else if (facilityType) parts.push(`Type: ${facilityType}`);
             if (timeSlot) parts.push(`Slot: ${timeSlot}`);
             if (specificDate) {
-                parts.push(`Date: ${new Date(specificDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`);
+                parts.push(`Date: ${formatDisplayDate(specificDate)}`);
             } else if (monthVal || yearVal) {
                 let dateStr = '';
                 if (monthVal) dateStr += monthNames[parseInt(monthVal) - 1] + ' ';
                 if (yearVal) dateStr += yearVal;
-                parts.push(`Month/Year: ${dateStr.trim()}`);
+                parts.push(`Period: ${dateStr.trim()}`);
             }
-            return parts.length === 0 ? "All Time" : parts.join(', ');
+            return parts.length === 0 ? 'All Time' : parts.join(', ');
         }
 
         window.generateFacilityUsageReport = async function () {
-            if (!hasActiveFilters()) return;
             const month = document.getElementById('report-month').value;
             const year = document.getElementById('report-year').value;
             const specificDate = document.getElementById('report-specific-date').value;
+            const bookingStatus = document.getElementById('report-booking-status')?.value || 'active_passed';
             const userEmail = document.getElementById('report-user-email').value.trim().toLowerCase();
             const facilityType = document.getElementById('report-facility-type').value;
             const facilityName = document.getElementById('report-facility-name').value;
             const timeSlot = document.getElementById('report-time-slot').value;
             const chartType = document.getElementById('report-chart-type').value;
 
-            const activeFiltersContainer = document.getElementById('report-active-filters');
-            activeFiltersContainer.innerHTML = '';
-            activeFiltersContainer.classList.remove('hidden');
+            const btn = document.getElementById('btn-generate-report');
+            const origBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Loading...';
+                lucide.createIcons();
+            }
 
-            const addChip = (label, id) => {
-                const chip = document.createElement('div');
-                chip.className = 'inline-flex items-center gap-1.5 bg-blue-50 text-primary-blue px-3 py-1 rounded-full text-xs font-medium border border-blue-100';
-                chip.innerHTML = `<span>${label}</span><button onclick="clearReportFilter('${id}')" class="hover:bg-blue-100 rounded-full p-0.5 transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>`;
-                activeFiltersContainer.appendChild(chip);
-            };
-            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            if (specificDate) addChip(`Date: ${formatDisplayDate(specificDate)}`, 'report-specific-date');
-            else { if (month) addChip(`Month: ${monthNames[parseInt(month) - 1]}`, 'report-month'); if (year) addChip(`Year: ${year}`, 'report-year'); }
-            if (userEmail) addChip(`User: ${userEmail}`, 'report-user-email');
-            if (facilityType) addChip(`Type: ${facilityType}`, 'report-facility-type');
-            if (facilityName) addChip(`Facility: ${facilityName}`, 'report-facility-name');
-            if (timeSlot) addChip(`Slot: ${timeSlot}`, 'report-time-slot');
-            lucide.createIcons();
+            try {
+                const activeFiltersContainer = document.getElementById('report-active-filters');
+                activeFiltersContainer.innerHTML = '';
 
-            let query = db.from('Booking').select('booking_id, facility_id, date, time_slot, user_id, num_of_participant, Facility ( name, type ), User ( email )').eq('status', 'Confirmed');
-            if (specificDate) {
-                query = query.eq('date', specificDate);
-            } else {
-                if (year && month) {
-                    const start = `${year}-${String(month).padStart(2, '0')}-01`;
-                    const endMonth = parseInt(month) === 12 ? 1 : parseInt(month) + 1;
-                    const endYear = parseInt(month) === 12 ? parseInt(year) + 1 : parseInt(year);
-                    query = query.gte('date', start).lt('date', `${endYear}-${String(endMonth).padStart(2, '0')}-01`);
-                } else if (year) {
-                    query = query.gte('date', `${year}-01-01`).lt('date', `${parseInt(year) + 1}-01-01`);
-                } else if (month) {
-                    const currYear = new Date().getFullYear();
-                    const start = `${currYear}-${String(month).padStart(2, '0')}-01`;
-                    const endMonth = parseInt(month) === 12 ? 1 : parseInt(month) + 1;
-                    const endYear = parseInt(month) === 12 ? currYear + 1 : currYear;
-                    query = query.gte('date', start).lt('date', `${endYear}-${String(endMonth).padStart(2, '0')}-01`);
+                const addChip = (label, id) => {
+                    const chip = document.createElement('div');
+                    chip.className = 'inline-flex items-center gap-1.5 bg-blue-50 text-primary-blue px-3 py-1 rounded-full text-xs font-medium border border-blue-100';
+                    chip.innerHTML = `<span>${label}</span><button type="button" onclick="clearReportFilter('${id}')" class="hover:bg-blue-100 rounded-full p-0.5 transition-colors" aria-label="Remove filter"><i data-lucide="x" class="w-3 h-3"></i></button>`;
+                    activeFiltersContainer.appendChild(chip);
+                };
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                if (specificDate) addChip(`Date: ${formatDisplayDate(specificDate)}`, 'report-specific-date');
+                else {
+                    if (month) addChip(`Month: ${monthNames[parseInt(month) - 1]}`, 'report-month');
+                    if (year) addChip(`Year: ${year}`, 'report-year');
+                }
+                if (bookingStatus !== 'active_passed') addChip(`Status: ${getBookingStatusLabel(bookingStatus)}`, 'report-booking-status');
+                if (userEmail) addChip(`User: ${userEmail}`, 'report-user-email');
+                if (facilityType) addChip(`Type: ${facilityType}`, 'report-facility-type');
+                if (facilityName) addChip(`Facility: ${facilityName}`, 'report-facility-name');
+                if (timeSlot) addChip(`Slot: ${timeSlot}`, 'report-time-slot');
+
+                if (activeFiltersContainer.children.length > 0) {
+                    activeFiltersContainer.classList.remove('hidden');
+                    lucide.createIcons();
+                } else {
+                    activeFiltersContainer.classList.add('hidden');
+                }
+
+                const usagePayload = await api.get('/api/admin/analytics/usage', { redirectOn401: true });
+                const rawBookings = (usagePayload.bookings || []).map(b => ({
+                    ...b,
+                    Facility: { name: b.facility_name || 'Unknown', type: b.facility_type || 'Unknown' },
+                    User: { email: b.user_email || 'Unknown' },
+                }));
+
+                const todayStr = new Date().toLocaleDateString('en-CA');
+                let filteredBookings = rawBookings.filter(b => {
+                    if (bookingStatus === 'active_passed' || bookingStatus === 'Confirmed' || bookingStatus === 'Passed') {
+                        if (b.status !== 'Confirmed' && b.status !== 'Passed') return false;
+                    } else if (bookingStatus === 'Cancelled') {
+                        if (b.status !== 'Cancelled') return false;
+                    }
+
+                    const startDate = b.date || '';
+                    const endDate = b.end_date || startDate;
+                    const isPassedByDate = b.status === 'Passed' || (b.status === 'Confirmed' && endDate && endDate < todayStr);
+
+                    if (bookingStatus === 'Confirmed' && isPassedByDate) return false;
+                    if (bookingStatus === 'Passed' && !isPassedByDate) return false;
+
+                    if (specificDate) {
+                        if (!startDate) return false;
+                        if (!(startDate <= specificDate && endDate >= specificDate)) return false;
+                    } else if (year || month) {
+                        if (!startDate) return false;
+                        const d = new Date(startDate + 'T00:00:00');
+                        if (isNaN(d.getTime())) return false;
+                        if (year && d.getFullYear() !== parseInt(year)) return false;
+                        if (month && (d.getMonth() + 1) !== parseInt(month)) return false;
+                    }
+                    return true;
+                });
+
+                if (userEmail) filteredBookings = filteredBookings.filter(b => b.User?.email?.toLowerCase().includes(userEmail));
+                if (facilityType) filteredBookings = filteredBookings.filter(b => b.Facility?.type === facilityType);
+                if (facilityName) filteredBookings = filteredBookings.filter(b => b.Facility?.name === facilityName);
+                if (timeSlot) filteredBookings = filteredBookings.filter(b => doesBookingOverlapSlot(b.time_slot, timeSlot));
+
+                const chartContainer = document.getElementById('report-chart-container');
+                const chartEmpty = document.getElementById('report-chart-empty');
+                const chartTitle = document.getElementById('report-chart-title');
+                const chartSummary = document.getElementById('report-chart-summary');
+                const kpiRow = document.getElementById('report-kpi-row');
+                const btnPrint = document.getElementById('btn-print-report');
+
+                if (filteredBookings.length === 0) {
+                    chartContainer.classList.add('hidden');
+                    if (kpiRow) kpiRow.innerHTML = '';
+                    chartEmpty.innerHTML = `<i data-lucide="calendar-x" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">No bookings found matching your filters.</p>`;
+                    chartEmpty.classList.remove('hidden');
+                    lucide.createIcons();
+                    if (btnPrint) btnPrint.disabled = true;
+                    return;
+                }
+
+                chartEmpty.classList.add('hidden');
+                chartContainer.classList.remove('hidden');
+                chartTitle.textContent = `Facility Usage | ${buildFilterSummaryText()}`;
+
+                const groupBySlot = !!facilityName;
+                const groupCounts = {};
+                const facilityStats = {};
+                const allUniqueUsers = new Set();
+                let totalBookingsAll = 0, totalParticipantsAll = 0;
+
+                filteredBookings.forEach(b => {
+                    totalBookingsAll++;
+                    totalParticipantsAll += (b.num_of_participant || 0);
+                    const fName = b.Facility?.name || 'Unknown';
+                    const fType = b.Facility?.type || 'Unknown';
+                    const slot = b.time_slot || 'Unknown';
+                    const uEmail = b.User?.email || 'Unknown';
+                    allUniqueUsers.add(uEmail);
+                    const groupKey = groupBySlot ? slot : fName;
+                    groupCounts[groupKey] = (groupCounts[groupKey] || 0) + 1;
+                    if (!facilityStats[fName]) facilityStats[fName] = { type: fType, bookings: 0, participants: 0, users: new Set(), slots: {}, days: {} };
+                    facilityStats[fName].bookings++;
+                    facilityStats[fName].participants += (b.num_of_participant || 0);
+                    facilityStats[fName].users.add(uEmail);
+                    facilityStats[fName].slots[slot] = (facilityStats[fName].slots[slot] || 0) + 1;
+                    if (b.date) {
+                        const dayName = new Date(b.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' });
+                        facilityStats[fName].days[dayName] = (facilityStats[fName].days[dayName] || 0) + 1;
+                    }
+                });
+
+                const sortedFacilities = Object.entries(facilityStats).sort((a, b) => b[1].bookings - a[1].bookings);
+                const topFacilityEntry = sortedFacilities[0];
+                const topFacilityName = topFacilityEntry ? topFacilityEntry[0] : '-';
+                const topFacilityCount = topFacilityEntry ? topFacilityEntry[1].bookings : 0;
+
+                if (kpiRow) {
+                    kpiRow.innerHTML = `
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Total Bookings</p>
+                            <p class="text-xl font-bold text-primary-blue mt-1 tabular-nums">${totalBookingsAll}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Total Participants</p>
+                            <p class="text-xl font-bold text-primary-teal mt-1 tabular-nums">${totalParticipantsAll}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Unique Users</p>
+                            <p class="text-xl font-bold text-primary-blue mt-1 tabular-nums">${allUniqueUsers.size}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5 min-w-0">
+                            <p class="text-[11px] font-medium text-gray-500">Busiest Facility</p>
+                            <p class="text-sm font-bold text-gray-800 mt-1 truncate" title="${topFacilityName}">${topFacilityName}</p>
+                            <p class="text-[11px] text-gray-400">${topFacilityCount} booking${topFacilityCount !== 1 ? 's' : ''}</p>
+                        </div>
+                    `;
+                }
+
+                const sortedGroups = groupBySlot
+                    ? Object.entries(groupCounts)
+                    : Object.entries(groupCounts).sort((a, b) => b[1] - a[1]);
+                const labels = sortedGroups.map(([k]) => k);
+                const values = sortedGroups.map(([, v]) => v);
+                chartSummary.textContent = `Showing ${totalBookingsAll} booking${totalBookingsAll !== 1 ? 's' : ''} (${getBookingStatusLabel(bookingStatus)}) | ${totalParticipantsAll} total participants`;
+
+                const tbody = document.getElementById('report-summary-table-body');
+                tbody.innerHTML = '';
+                sortedFacilities.forEach(([fName, stats]) => {
+                    let topSlot = '-', maxSlotCount = 0;
+                    for (const [s, c] of Object.entries(stats.slots)) { if (c > maxSlotCount) { maxSlotCount = c; topSlot = s; } }
+                    let peakDay = '-', maxDayCount = 0;
+                    for (const [d, c] of Object.entries(stats.days)) { if (c > maxDayCount) { maxDayCount = c; peakDay = d; } }
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3">${stats.type}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-primary-teal">${stats.bookings}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.participants}</td><td class="px-3 sm:px-4 py-3 text-center">${stats.users.size}</td><td class="px-3 sm:px-4 py-3 text-xs">${topSlot}</td><td class="px-3 sm:px-4 py-3 text-xs">${peakDay}</td>`;
+                    tbody.appendChild(tr);
+                });
+
+                if (facilityUsageChartInstance) facilityUsageChartInstance.destroy();
+                const ctx = document.getElementById('facilityUsageChart').getContext('2d');
+                // Colorblind-safe palette (Paul Tol's vibrant set)
+                const accessiblePalette = [
+                    'rgba(0,119,187,0.88)',
+                    'rgba(238,119,51,0.88)',
+                    'rgba(51,187,238,0.88)',
+                    'rgba(238,51,119,0.88)',
+                    'rgba(187,187,187,0.88)',
+                    'rgba(0,153,136,0.88)',
+                    'rgba(204,121,167,0.88)',
+                    'rgba(255,193,7,0.88)',
+                    'rgba(102,153,204,0.88)',
+                    'rgba(153,0,0,0.88)'
+                ];
+                const accessibleBorders = accessiblePalette.map(c => c.replace(/0\.[0-9]+\)/, '1)'));
+                const xAxisLabel = groupBySlot ? 'Time Slot' : 'Facility';
+
+                if (chartType === 'pie') {
+                    facilityUsageChartInstance = new Chart(ctx, { type: 'pie', data: { labels, datasets: [{ data: values, backgroundColor: accessiblePalette.slice(0, labels.length), borderColor: accessibleBorders.slice(0, labels.length), borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#183e87', padding: 16, usePointStyle: true, pointStyle: 'circle', pointStyleWidth: 12 } }, tooltip: { backgroundColor: '#183e87', titleFont: { family: 'Inter', weight: 'bold', size: 13 }, bodyFont: { family: 'Inter', size: 12 }, padding: 12, cornerRadius: 8, callbacks: { label: function (context) { const pct = ((context.parsed / totalBookingsAll) * 100).toFixed(1); return ` ${context.label}: ${context.parsed} booking${context.parsed !== 1 ? 's' : ''} (${pct}%)`; } } } } } });
+                } else {
+                    facilityUsageChartInstance = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Total Bookings', data: values, backgroundColor: accessiblePalette.slice(0, labels.length), borderColor: accessibleBorders.slice(0, labels.length), borderWidth: 2, borderRadius: 8, barPercentage: 0.6, categoryPercentage: 0.7 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#183e87', titleFont: { family: 'Inter', weight: 'bold', size: 13 }, bodyFont: { family: 'Inter', size: 12 }, padding: 12, cornerRadius: 8, callbacks: { label: function (context) { return ` ${context.parsed.y} booking${context.parsed.y !== 1 ? 's' : ''}`; } } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter', size: 12 }, color: '#6b7280' }, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Number of Bookings', font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } }, x: { ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#183e87' }, grid: { display: false }, title: { display: true, text: xAxisLabel, font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } } } } });
+                }
+
+                if (btnPrint) btnPrint.disabled = false;
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to generate usage report: ' + err.message, 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                    lucide.createIcons();
                 }
             }
-
-            const { data: rawBookings, error } = await query;
-            if (error) { showToast('Failed to fetch booking data: ' + error.message, 'error'); return; }
-
-            let filteredBookings = rawBookings || [];
-            if (userEmail) filteredBookings = filteredBookings.filter(b => b.User?.email?.toLowerCase().includes(userEmail));
-            if (facilityType) filteredBookings = filteredBookings.filter(b => b.Facility?.type === facilityType);
-            if (facilityName) filteredBookings = filteredBookings.filter(b => b.Facility?.name === facilityName);
-            if (timeSlot) filteredBookings = filteredBookings.filter(b => doesBookingOverlapSlot(b.time_slot, timeSlot));
-
-            const chartContainer = document.getElementById('report-chart-container');
-            const chartEmpty = document.getElementById('report-chart-empty');
-            const chartTitle = document.getElementById('report-chart-title');
-            const chartSummary = document.getElementById('report-chart-summary');
-
-            if (filteredBookings.length === 0) {
-                chartContainer.classList.add('hidden');
-                chartEmpty.innerHTML = `<i data-lucide="calendar-x" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">No confirmed bookings found matching your filters.</p>`;
-                chartEmpty.classList.remove('hidden');
-                lucide.createIcons();
-                const btnPrint = document.getElementById('btn-print-report');
-                if (btnPrint) btnPrint.disabled = true;
-                return;
-            }
-
-            chartEmpty.classList.add('hidden');
-            chartContainer.classList.remove('hidden');
-            chartTitle.textContent = `Facility Usage | ${buildFilterSummaryText()}`;
-
-            const groupBySlot = !!facilityName;
-            const groupCounts = {};
-            const facilityStats = {};
-            let totalBookingsAll = 0, totalParticipantsAll = 0;
-
-            filteredBookings.forEach(b => {
-                totalBookingsAll++;
-                totalParticipantsAll += (b.num_of_participant || 0);
-                const fName = b.Facility?.name || 'Unknown';
-                const fType = b.Facility?.type || 'Unknown';
-                const slot = b.time_slot || 'Unknown';
-                const uEmail = b.User?.email || 'Unknown';
-                const groupKey = groupBySlot ? slot : fName;
-                groupCounts[groupKey] = (groupCounts[groupKey] || 0) + 1;
-                if (!facilityStats[fName]) facilityStats[fName] = { type: fType, bookings: 0, participants: 0, users: new Set(), slots: {}, days: {} };
-                facilityStats[fName].bookings++;
-                facilityStats[fName].participants += (b.num_of_participant || 0);
-                facilityStats[fName].users.add(uEmail);
-                facilityStats[fName].slots[slot] = (facilityStats[fName].slots[slot] || 0) + 1;
-                if (b.date) { const dayName = new Date(b.date).toLocaleDateString('en-GB', { weekday: 'short' }); facilityStats[fName].days[dayName] = (facilityStats[fName].days[dayName] || 0) + 1; }
-            });
-
-            const labels = Object.keys(groupCounts);
-            const values = Object.values(groupCounts);
-            chartSummary.textContent = `Total confirmed bookings: ${totalBookingsAll} | Total participants: ${totalParticipantsAll}`;
-
-            const tbody = document.getElementById('report-summary-table-body');
-            tbody.innerHTML = '';
-            Object.keys(facilityStats).forEach(fName => {
-                const stats = facilityStats[fName];
-                let topSlot = '-', maxSlotCount = 0;
-                for (const [s, c] of Object.entries(stats.slots)) { if (c > maxSlotCount) { maxSlotCount = c; topSlot = s; } }
-                let peakDay = '-', maxDayCount = 0;
-                for (const [d, c] of Object.entries(stats.days)) { if (c > maxDayCount) { maxDayCount = c; peakDay = d; } }
-                const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-4 py-3">${stats.type}</td><td class="px-4 py-3 text-center font-bold text-primary-teal">${stats.bookings}</td><td class="px-4 py-3 text-center">${stats.participants}</td><td class="px-4 py-3 text-center">${stats.users.size}</td><td class="px-4 py-3 text-xs">${topSlot}</td><td class="px-4 py-3 text-xs">${peakDay}</td>`;
-                tbody.appendChild(tr);
-            });
-
-            if (facilityUsageChartInstance) facilityUsageChartInstance.destroy();
-            const ctx = document.getElementById('facilityUsageChart').getContext('2d');
-            // Colorblind-safe palette (Paul Tol's vibrant set)
-            // Distinguishable for deuteranopia, protanopia & tritanopia
-            const accessiblePalette = [
-                'rgba(0,119,187,0.88)',    // blue
-                'rgba(238,119,51,0.88)',   // orange
-                'rgba(51,187,238,0.88)',   // cyan
-                'rgba(238,51,119,0.88)',   // magenta
-                'rgba(187,187,187,0.88)',  // grey
-                'rgba(0,153,136,0.88)',    // teal-green (safe)
-                'rgba(204,121,167,0.88)', // rose
-                'rgba(255,193,7,0.88)',   // amber
-                'rgba(102,153,204,0.88)', // light blue
-                'rgba(153,0,0,0.88)'      // dark red
-            ];
-            const accessibleBorders = accessiblePalette.map(c => c.replace(/0\.[0-9]+\)/, '1)'));
-            const xAxisLabel = groupBySlot ? 'Time Slot' : 'Facility';
-
-            if (chartType === 'pie') {
-                facilityUsageChartInstance = new Chart(ctx, { type: 'pie', data: { labels, datasets: [{ data: values, backgroundColor: accessiblePalette.slice(0, labels.length), borderColor: accessibleBorders.slice(0, labels.length), borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#183e87', padding: 16, usePointStyle: true, pointStyle: 'circle', pointStyleWidth: 12 } }, tooltip: { backgroundColor: '#183e87', titleFont: { family: 'Inter', weight: 'bold', size: 13 }, bodyFont: { family: 'Inter', size: 12 }, padding: 12, cornerRadius: 8, callbacks: { label: function (context) { const pct = ((context.parsed / totalBookingsAll) * 100).toFixed(1); return ` ${context.label}: ${context.parsed} booking${context.parsed !== 1 ? 's' : ''} (${pct}%)`; } } } } } });
-            } else {
-                facilityUsageChartInstance = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Total Bookings', data: values, backgroundColor: accessiblePalette.slice(0, labels.length), borderColor: accessibleBorders.slice(0, labels.length), borderWidth: 2, borderRadius: 8, barPercentage: 0.6, categoryPercentage: 0.7 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#183e87', titleFont: { family: 'Inter', weight: 'bold', size: 13 }, bodyFont: { family: 'Inter', size: 12 }, padding: 12, cornerRadius: 8, callbacks: { label: function (context) { return ` ${context.parsed.y} booking${context.parsed.y !== 1 ? 's' : ''}`; } } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter', size: 12 }, color: '#6b7280' }, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Number of Bookings', font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } }, x: { ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#183e87' }, grid: { display: false }, title: { display: true, text: xAxisLabel, font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } } } } });
-            }
-
-            const btnPrint = document.getElementById('btn-print-report');
-            if (btnPrint) { btnPrint.disabled = false; btnPrint.classList.remove('opacity-50', 'cursor-not-allowed'); }
         };
 
         // ---- Issues Report Logic ----
@@ -3643,31 +3663,47 @@
             }
             const facSel = document.getElementById('issue-report-facility');
             if (facSel && window.allFacilitiesData) {
+                const prevFac = facSel.value;
                 facSel.innerHTML = '<option value="">All Facilities</option>';
                 const uniqueNames = [...new Set(window.allFacilitiesData.map(f => f.name))].sort();
                 uniqueNames.forEach(name => {
                     const o = document.createElement('option'); o.value = name; o.textContent = name;
                     facSel.appendChild(o);
                 });
+                if (prevFac && uniqueNames.includes(prevFac)) facSel.value = prevFac;
             }
-            const issueFilters = ['issue-report-month', 'issue-report-year', 'issue-report-date', 'issue-report-facility', 'issue-report-status'];
-            issueFilters.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) { el.addEventListener('change', updateIssueButtonState); el.addEventListener('input', updateIssueButtonState); }
-            });
             updateIssueButtonState();
         };
 
         window.updateIssueButtonState = function () {
             const btn = document.getElementById('btn-generate-issues');
             const helper = document.getElementById('issue-report-helper');
-            const hasFilter = !!(document.getElementById('issue-report-month')?.value ||
-                document.getElementById('issue-report-year')?.value ||
-                document.getElementById('issue-report-date')?.value ||
-                document.getElementById('issue-report-facility')?.value ||
-                document.getElementById('issue-report-status')?.value);
-            if (btn) { btn.disabled = !hasFilter; btn.classList.toggle('opacity-50', !hasFilter); btn.classList.toggle('cursor-not-allowed', !hasFilter); }
-            if (helper) { helper.classList.toggle('hidden', hasFilter); }
+            if (btn) { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+            if (helper) helper.classList.add('hidden');
+        };
+
+        window.resetIssueReportFilters = function () {
+            ['issue-report-month', 'issue-report-year', 'issue-report-date', 'issue-report-facility', 'issue-report-status'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    if (el._flatpickr) el._flatpickr.clear(false);
+                }
+            });
+            const chipsEl = document.getElementById('issue-report-active-filters');
+            if (chipsEl) { chipsEl.innerHTML = ''; chipsEl.classList.add('hidden'); }
+            const kpiRow = document.getElementById('issue-report-kpi-row');
+            if (kpiRow) kpiRow.innerHTML = '';
+            const containerDiv = document.getElementById('issue-report-chart-container');
+            if (containerDiv) containerDiv.classList.add('hidden');
+            const emptyDiv = document.getElementById('issue-report-empty');
+            if (emptyDiv) {
+                emptyDiv.innerHTML = '<i data-lucide="bar-chart-3" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">Click <strong>Generate Report</strong> to view all-time issues or apply filters above.</p>';
+                emptyDiv.classList.remove('hidden');
+                lucide.createIcons();
+            }
+            const btnPrint = document.getElementById('btn-print-issues');
+            if (btnPrint) btnPrint.disabled = true;
         };
 
         window.generateIssuesReport = async function () {
@@ -3681,64 +3717,18 @@
             const btn = document.getElementById('btn-generate-issues');
             btn.disabled = true;
             const orig = btn.innerHTML;
-            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline-block mr-1"></i> Loading...';
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Loading...';
             lucide.createIcons();
 
             try {
-                let query = db.from('Report').select('report_id, status, created_at, Facility(name)');
-                if (status) query = query.eq('status', status);
-                const { data: reports, error } = await query.order('created_at', { ascending: false });
-                if (error) throw error;
-
-                const filtered = (reports || []).filter(r => {
-                    const date = new Date(r.created_at);
-                    const fName = r.Facility?.name || 'Unknown';
-                    if (facilityName && fName !== facilityName) return false;
-                    if (specificDate) {
-                        const d = new Date(specificDate + 'T00:00:00');
-                        return date.toDateString() === d.toDateString();
-                    }
-                    if (year && date.getFullYear() !== parseInt(year)) return false;
-                    if (month && (date.getMonth() + 1) !== parseInt(month)) return false;
-                    return true;
-                });
-
-                const containerDiv = document.getElementById('issue-report-chart-container');
-                const emptyDiv = document.getElementById('issue-report-empty');
-
-                if (!filtered.length) {
-                    containerDiv.classList.add('hidden');
-                    emptyDiv.innerHTML = '<i data-lucide="bar-chart-3" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">No issues found matching your filters.</p>';
-                    emptyDiv.classList.remove('hidden');
-                    lucide.createIcons();
-                    return;
-                }
-
-                // Group by facility, sorted by most issues
-                const grouped = {};
-                filtered.forEach(r => {
-                    const fName = r.Facility?.name || 'Unknown';
-                    if (!grouped[fName]) grouped[fName] = { total: 0, pending: 0, resolved: 0, latestDate: null };
-                    grouped[fName].total++;
-                    if (r.status === 'Pending') grouped[fName].pending++;
-                    if (r.status === 'Resolved') grouped[fName].resolved++;
-                    const d = new Date(r.created_at);
-                    if (!grouped[fName].latestDate || d > grouped[fName].latestDate) grouped[fName].latestDate = d;
-                });
-                const sorted = Object.entries(grouped).sort((a, b) => b[1].total - a[1].total);
-                const labels = sorted.map(([n]) => n);
-                const values = sorted.map(([, s]) => s.total);
-                const totalIssues = filtered.length;
-
-                // Render active filter chips
+                // Render active filter chips first so users can clear them even on 0 results
                 const issueChipsContainer = document.getElementById('issue-report-active-filters');
                 issueChipsContainer.innerHTML = '';
-                issueChipsContainer.classList.remove('hidden');
                 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
                 const addIssueChip = (label, id) => {
                     const chip = document.createElement('div');
                     chip.className = 'inline-flex items-center gap-1.5 bg-blue-50 text-primary-blue px-3 py-1 rounded-full text-xs font-medium border border-blue-100';
-                    chip.innerHTML = `<span>${label}</span><button onclick="clearIssueReportFilter('${id}')" class="hover:bg-blue-100 rounded-full p-0.5 transition-colors"><i data-lucide="x" class="w-3 h-3"></i></button>`;
+                    chip.innerHTML = `<span>${label}</span><button type="button" onclick="clearIssueReportFilter('${id}')" class="hover:bg-blue-100 rounded-full p-0.5 transition-colors" aria-label="Remove filter"><i data-lucide="x" class="w-3 h-3"></i></button>`;
                     issueChipsContainer.appendChild(chip);
                 };
                 if (specificDate) addIssueChip(`Date: ${formatDisplayDate(specificDate)}`, 'issue-report-date');
@@ -3748,7 +3738,85 @@
                 }
                 if (facilityName) addIssueChip(`Facility: ${facilityName}`, 'issue-report-facility');
                 if (status) addIssueChip(`Status: ${status}`, 'issue-report-status');
-                lucide.createIcons();
+                if (issueChipsContainer.children.length > 0) {
+                    issueChipsContainer.classList.remove('hidden');
+                    lucide.createIcons();
+                } else {
+                    issueChipsContainer.classList.add('hidden');
+                }
+
+                const issuesPayload = await api.get('/api/admin/analytics/issues', { redirectOn401: true });
+                const reports = (issuesPayload.reports || []).map(r => ({
+                    ...r,
+                    Facility: { name: r.facility_name || 'Unknown' },
+                }));
+
+                const filtered = reports.filter(r => {
+                    const date = new Date(r.created_at);
+                    const fName = r.Facility?.name || 'Unknown';
+                    if (status && r.status !== status) return false;
+                    if (facilityName && fName !== facilityName) return false;
+                    if (specificDate) {
+                        return date.toLocaleDateString('en-CA') === specificDate;
+                    }
+                    if (year && date.getFullYear() !== parseInt(year)) return false;
+                    if (month && (date.getMonth() + 1) !== parseInt(month)) return false;
+                    return true;
+                });
+
+                const containerDiv = document.getElementById('issue-report-chart-container');
+                const emptyDiv = document.getElementById('issue-report-empty');
+                const kpiRow = document.getElementById('issue-report-kpi-row');
+                const btnPrint = document.getElementById('btn-print-issues');
+
+                if (!filtered.length) {
+                    containerDiv.classList.add('hidden');
+                    if (kpiRow) kpiRow.innerHTML = '';
+                    emptyDiv.innerHTML = '<i data-lucide="bar-chart-3" class="w-10 h-10 text-gray-200 mx-auto mb-3"></i><p class="text-sm text-gray-400">No issues found matching your filters.</p>';
+                    emptyDiv.classList.remove('hidden');
+                    if (btnPrint) btnPrint.disabled = true;
+                    lucide.createIcons();
+                    return;
+                }
+
+                // Group by facility, sorted by most issues
+                const grouped = {};
+                let totalPending = 0, totalResolved = 0;
+                filtered.forEach(r => {
+                    const fName = r.Facility?.name || 'Unknown';
+                    if (!grouped[fName]) grouped[fName] = { total: 0, pending: 0, resolved: 0, latestDate: null };
+                    grouped[fName].total++;
+                    if (r.status === 'Pending') { grouped[fName].pending++; totalPending++; }
+                    if (r.status === 'Resolved') { grouped[fName].resolved++; totalResolved++; }
+                    const d = new Date(r.created_at);
+                    if (!grouped[fName].latestDate || d > grouped[fName].latestDate) grouped[fName].latestDate = d;
+                });
+                const sorted = Object.entries(grouped).sort((a, b) => b[1].total - a[1].total);
+                const labels = sorted.map(([n]) => n);
+                const values = sorted.map(([, s]) => s.total);
+                const totalIssues = filtered.length;
+                const resolutionRate = totalIssues > 0 ? Math.round((totalResolved / totalIssues) * 100) : 0;
+
+                if (kpiRow) {
+                    kpiRow.innerHTML = `
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Total Issues</p>
+                            <p class="text-xl font-bold text-primary-blue mt-1 tabular-nums">${totalIssues}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Pending</p>
+                            <p class="text-xl font-bold text-yellow-600 mt-1 tabular-nums">${totalPending}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Resolved</p>
+                            <p class="text-xl font-bold text-primary-teal mt-1 tabular-nums">${totalResolved}</p>
+                        </div>
+                        <div class="bg-gray-50/80 border border-gray-100 rounded-lg p-3.5">
+                            <p class="text-[11px] font-medium text-gray-500">Resolution Rate</p>
+                            <p class="text-xl font-bold text-primary-blue mt-1 tabular-nums">${resolutionRate}%</p>
+                        </div>
+                    `;
+                }
 
                 // Build chart title
                 const parts = [];
@@ -3759,10 +3827,9 @@
                 }
                 if (facilityName) parts.push(facilityName);
                 if (status) parts.push(status);
-                const chartTitle = 'Facility Issues Report' + (parts.length ? ' — ' + parts.join(', ') : '');
+                const chartTitle = 'Facility Issues Report | ' + (parts.length ? parts.join(', ') : 'All Time');
                 document.getElementById('issue-report-chart-title').textContent = chartTitle;
 
-                // Accessible palette (same as usage report)
                 const issuePalette = [
                     'rgba(0,119,187,0.88)', 'rgba(238,119,51,0.88)', 'rgba(51,187,238,0.88)',
                     'rgba(238,51,119,0.88)', 'rgba(187,187,187,0.88)', 'rgba(0,153,136,0.88)',
@@ -3779,15 +3846,12 @@
                     issuesChartInstance = new Chart(ctx2, { type: 'bar', data: { labels, datasets: [{ label: 'Issues Reported', data: values, backgroundColor: issuePalette.slice(0, labels.length), borderColor: issueBorders.slice(0, labels.length), borderWidth: 2, borderRadius: 8, barPercentage: 0.6, categoryPercentage: 0.7 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#183e87', titleFont: { family: 'Inter', weight: 'bold', size: 13 }, bodyFont: { family: 'Inter', size: 12 }, padding: 12, cornerRadius: 8, callbacks: { label: function (context) { return ` ${context.parsed.y} issue${context.parsed.y !== 1 ? 's' : ''}`; } } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter', size: 12 }, color: '#6b7280' }, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Number of Issues', font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } }, x: { ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#183e87' }, grid: { display: false }, title: { display: true, text: 'Facility', font: { family: 'Inter', size: 12, weight: 'bold' }, color: '#183e87' } } } } });
                 }
 
-                // Render table (plain — no badges or emoji)
                 const tbody = document.getElementById('issue-report-table-body');
                 tbody.innerHTML = '';
                 sorted.forEach(([fName, s]) => {
-                    const dateStr = s.latestDate
-                        ? s.latestDate.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })
-                        : '-';
+                    const dateStr = s.latestDate ? formatDisplayDate(s.latestDate) : '-';
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-gray-900">${fName}</td><td class="px-2 sm:px-4 py-2 sm:py-3 text-center font-bold text-primary-teal">${s.total}</td><td class="px-2 sm:px-4 py-2 sm:py-3 text-center">${s.pending}</td><td class="px-2 sm:px-4 py-2 sm:py-3 text-center">${s.resolved}</td><td class="px-2 sm:px-4 py-2 sm:py-3 text-xs">${dateStr}</td>`;
+                    tr.innerHTML = `<td class="px-3 sm:px-4 py-3 font-medium text-gray-900">${fName}</td><td class="px-3 sm:px-4 py-3 text-center font-bold text-primary-teal">${s.total}</td><td class="px-3 sm:px-4 py-3 text-center">${s.pending}</td><td class="px-3 sm:px-4 py-3 text-center">${s.resolved}</td><td class="px-3 sm:px-4 py-3 text-xs">${dateStr}</td>`;
                     tbody.appendChild(tr);
                 });
 
@@ -3797,8 +3861,7 @@
                 emptyDiv.classList.add('hidden');
                 containerDiv.classList.remove('hidden');
 
-                const btnPrint = document.getElementById('btn-print-issues');
-                if (btnPrint) { btnPrint.disabled = false; btnPrint.classList.remove('opacity-50', 'cursor-not-allowed'); }
+                if (btnPrint) btnPrint.disabled = false;
 
             } catch (err) {
                 console.error(err);
@@ -3876,24 +3939,7 @@
                 el.value = '';
                 if (el._flatpickr) el._flatpickr.clear(false);
             }
-            updateIssueButtonState();
-            // Check if any filters remain
-            const hasFilter = !!(
-                document.getElementById('issue-report-month')?.value ||
-                document.getElementById('issue-report-year')?.value ||
-                document.getElementById('issue-report-date')?.value ||
-                document.getElementById('issue-report-facility')?.value ||
-                document.getElementById('issue-report-status')?.value
-            );
-            if (hasFilter) {
-                generateIssuesReport();
-            } else {
-                document.getElementById('issue-report-active-filters').classList.add('hidden');
-                document.getElementById('issue-report-chart-container').classList.add('hidden');
-                document.getElementById('issue-report-empty').classList.remove('hidden');
-                const btnPrint = document.getElementById('btn-print-issues');
-                if (btnPrint) { btnPrint.disabled = true; btnPrint.classList.add('opacity-50', 'cursor-not-allowed'); }
-            }
+            generateIssuesReport();
         };
 
         window.populatePDFTemplate = function () {
@@ -4008,18 +4054,13 @@
         };
 
         window.fetchAdminAnnouncements = async function () {
-            const { data, error } = await db
-                .from('Announcement')
-                .select('*')
-                .order('date_posted', { ascending: false });
-
-            if (error) {
+            try {
+                const payload = await api.get('/api/admin/announcements', { redirectOn401: true });
+                allAdminAnnouncements = payload.announcements || [];
+                renderAdminAnnouncements();
+            } catch (error) {
                 console.error('Error fetching admin announcements:', error);
-                return;
             }
-
-            allAdminAnnouncements = data;
-            renderAdminAnnouncements();
         }
 
         window.renderAdminAnnouncements = function () {
@@ -4059,16 +4100,24 @@
             }
 
             paginatedAnnouncements.forEach(a => {
-                const date = new Date(a.date_posted).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                const date = formatDisplayDate(a.date_posted);
+                const titleSafe = escapeHtml(a.title);
+                const contentSafe = escapeHtml(a.content);
                 const card = document.createElement('div');
-                card.className = 'bg-white border border-gray-100 rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 hover:shadow-md transition-all group overflow-hidden';
+                card.className = 'bg-white border border-gray-100 rounded-xl p-5 flex flex-col md:flex-row items-start gap-5 hover:shadow-md transition-all group overflow-hidden';
 
                 let imageHtml = '';
                 if (a.image_url) {
+                    const safeUrl = escapeHtml(a.image_url);
                     imageHtml = `
-                        <div class="w-full mt-4 rounded-lg overflow-hidden border border-gray-100 shadow-sm">
-                            <img src="${a.image_url}" alt="Announcement Image" class="w-full h-auto block cursor-pointer hover:opacity-95 transition-opacity" onclick="window.open('${a.image_url}', '_blank')">
-                        </div>
+                        <button type="button" onclick="openAdminImageLightbox('${safeUrl}')"
+                            class="w-full md:w-48 lg:w-56 h-40 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 relative group/img flex-shrink-0 text-left focus:outline-none focus:ring-2 focus:ring-primary-teal">
+                            <img src="${safeUrl}" alt="${titleSafe} poster"
+                                class="w-full h-full object-cover group-hover/img:scale-[1.02] transition-transform duration-200">
+                            <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i> View poster
+                            </span>
+                        </button>
                     `;
                 }
 
@@ -4076,24 +4125,25 @@
                     <!-- Info -->
                     <div class="flex-1 flex flex-col gap-2 w-full min-w-0">
                         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <h4 class="text-lg font-bold text-primary-blue leading-tight">${a.title}</h4>
+                            <h4 class="text-base sm:text-lg font-bold text-primary-blue leading-tight">${titleSafe}</h4>
                             <span class="text-gray-400 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap">
-                                <i data-lucide="calendar" class="w-3 h-3"></i> ${date}
+                                <i data-lucide="calendar" class="w-3 h-3"></i> ${escapeHtml(date)}
                             </span>
                         </div>
-                        <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap break-words" style="overflow-wrap:anywhere">${a.content}</p>
-                        ${imageHtml}
+                        <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words" style="overflow-wrap:anywhere">${contentSafe}</p>
                     </div>
 
+                    ${imageHtml}
+
                     <!-- Right: Buttons -->
-                    <div class="w-full md:w-32 flex-shrink-0 flex flex-col gap-3 mt-4 md:mt-0 items-stretch">
+                    <div class="w-full md:w-28 flex-shrink-0 flex flex-row md:flex-col gap-2.5 md:self-center items-stretch">
                         <button onclick="adminEditAnnouncement(${a.announcement_id})" 
-                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all tracking-wide uppercase shadow-sm">
-                            EDIT
+                                class="w-full bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                            Edit
                         </button>
                         <button onclick="adminDeleteAnnouncement(${a.announcement_id})" 
-                                class="w-full bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-md font-bold text-[10px] sm:text-xs transition-all uppercase shadow-sm">
-                            DELETE
+                                class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md font-semibold text-xs transition-all shadow-sm">
+                            Delete
                         </button>
                     </div>
                 `;
@@ -4101,6 +4151,26 @@
             });
             lucide.createIcons();
         }
+
+        window.openAdminImageLightbox = function (url) {
+            const modal = document.getElementById('admin-image-lightbox-modal');
+            const img = document.getElementById('admin-image-lightbox-img');
+            if (!modal || !img) return;
+            img.src = url;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeAdminImageLightbox = function () {
+            const modal = document.getElementById('admin-image-lightbox-modal');
+            const img = document.getElementById('admin-image-lightbox-img');
+            if (modal) modal.classList.add('hidden');
+            if (img) img.src = '';
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAdminImageLightbox();
+        });
 
         window.adminAddAnnouncement = function () {
             editAnnouncementId = null;
@@ -4130,50 +4200,28 @@
                 return;
             }
 
-            const imageUrl = await resolveAnnouncementImage('ann-image-file');
+            try {
+                const imageUrl = await resolveAnnouncementImage('ann-image-file');
 
-            if (editAnnouncementId) {
-                // UPDATE
-                const updatePayload = {
-                    title,
-                    content
-                };
-                if (imageUrl) {
-                    updatePayload.image_url = imageUrl;
-                }
+                if (editAnnouncementId) {
+                    const updatePayload = { title, content };
+                    if (imageUrl) updatePayload.image_url = imageUrl;
 
-                const { error } = await db.from('Announcement').update(updatePayload).eq('announcement_id', editAnnouncementId);
-
-                if (error) {
-                    showToast('Failed to update announcement: ' + error.message, 'error');
-                } else {
+                    await api.put(`/api/admin/announcements/${encodeURIComponent(editAnnouncementId)}`, updatePayload, { redirectOn401: true });
                     closeAnnouncementModal();
                     showToast('Announcement updated successfully!', 'success');
                     fetchAdminAnnouncements();
-                }
-            } else {
-                // INSERT
-                const insertPayload = {
-                    admin_id: currentAdmin.id,
-                    title,
-                    content
-                };
-                if (imageUrl) {
-                    insertPayload.image_url = imageUrl;
-                }
-
-                const { error } = await db.from('Announcement').insert(insertPayload);
-
-                if (error) {
-                    showToast('Failed to post announcement: ' + error.message, 'error');
                 } else {
-                    db.functions.invoke('send-push-notification', {
-                        body: { target: 'all_users', payload: { title: 'New Announcement', body: title } }
-                    }).catch(e => console.error('Push error:', e));
+                    const insertPayload = { title, content };
+                    if (imageUrl) insertPayload.image_url = imageUrl;
+
+                    await api.post('/api/admin/announcements', insertPayload, { redirectOn401: true });
                     closeAnnouncementModal();
                     showToast('Announcement posted successfully!', 'success');
                     fetchAdminAnnouncements();
                 }
+            } catch (error) {
+                showToast('Failed to save announcement: ' + error.message, 'error');
             }
         }
 
@@ -4204,13 +4252,12 @@
                 'Delete',
                 'bg-red-500 hover:bg-red-600',
                 async () => {
-                    const { error } = await db.from('Announcement').delete().eq('announcement_id', id);
-
-                    if (error) {
-                        showToast('Failed to delete announcement: ' + error.message, 'error');
-                    } else {
+                    try {
+                        await api.del(`/api/admin/announcements/${encodeURIComponent(id)}`, { redirectOn401: true });
                         showToast('Announcement deleted successfully.', 'success');
                         fetchAdminAnnouncements();
+                    } catch (error) {
+                        showToast('Failed to delete announcement: ' + error.message, 'error');
                     }
                 }
             );
@@ -4271,7 +4318,7 @@
             if (typeof flatpickr === 'undefined') return;
             document.querySelectorAll('input[type="date"]').forEach((input) => {
                 if (input._flatpickr) return;
-                flatpickr(input, {
+                const fp = flatpickr(input, {
                     dateFormat: 'Y-m-d',
                     altInput: true,
                     altFormat: 'd M Y',
@@ -4283,10 +4330,14 @@
                         if (w > 240) instance.calendarContainer.style.width = `${Math.round(w)}px`;
                     },
                 });
+                if (fp && fp.altInput) {
+                    fp.altInput.placeholder = input.getAttribute('placeholder') || 'Select date...';
+                }
             });
         }
 
         // ---- Init ----
+        verifyAdminSession();
         initFullWidthDatepickers();
         fetchRecentReports();
         fetchRecentBookings();
@@ -4302,7 +4353,7 @@
                     .catch(err => console.warn('SW registration failed:', err));
             });
         }
-    </script>    <script src="../js/push.js"></script>
+    </script>    <script src="../js/push.js?v=3"></script>
 </body>
 
 </html>

@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/Shrlnrm/umpsa-pekan-sport-facility-booking-system#readme",
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "aws4fetch": "^1.0.20",
     "web-push": "^3.6.7"
   },
