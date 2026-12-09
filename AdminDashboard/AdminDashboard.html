@@ -80,30 +80,24 @@
             color: #6b7280;
         }
 
-        .nav-link:hover {
-            color: #009ca6;
-            background: #f0fdfe;
+        .nav-link:hover:not(.active) {
+            color: #183e87;
+            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.08) 60%, rgba(0, 156, 166, 0) 100%);
         }
 
         .nav-link.active {
-            color: #009ca6;
-            background: #f0fdfe;
+            color: #ffffff;
+            background: linear-gradient(90deg, #183e87 0%, rgba(0, 156, 166, 0.85) 58%, rgba(0, 156, 166, 0) 100%);
         }
 
-        .nav-link .nav-bar {
-            opacity: 0;
-            transition: opacity 0.15s;
-            background: #009ca6;
+        .nav-link:hover:not(.active) i,
+        .nav-link:hover:not(.active) svg {
+            color: #183e87;
         }
 
-        .nav-link:hover .nav-bar,
-        .nav-link.active .nav-bar {
-            opacity: 1;
-        }
-
-        .nav-link:hover i,
-        .nav-link.active i {
-            color: #009ca6;
+        .nav-link.active i,
+        .nav-link.active svg {
+            color: #ffffff;
         }
 
         /* Main tabs (dark blue) */
@@ -313,43 +307,38 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="py-4 px-3 flex flex-col gap-1 flex-shrink-0">
+                <nav class="py-4 px-0 flex flex-col gap-1 flex-shrink-0">
                     <a href="#" data-nav="admin-dashboard"
-                        class="nav-link active relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link active relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('admin-dashboard', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="home" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Admin Dashboard</span>
                     </a>
                     <a href="#" data-nav="manage-bookings"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('manage-bookings', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="calendar-check" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Manage Bookings</span>
                         <span id="badge-bookings"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="manage-facilities"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('manage-facilities', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Manage Facilities</span>
                     </a>
                     <a href="#" id="sidebar-manage-report"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('manage-report', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Manage Reports</span>
                         <span id="badge-reports"
                             class="hidden ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"></span>
                     </a>
                     <a href="#" data-nav="manage-announcement"
-                        class="nav-link relative flex items-center gap-3 px-4 py-2.5 rounded-md overflow-hidden"
+                        class="nav-link relative flex items-center gap-3 px-6 py-2.5 overflow-hidden"
                         onclick="showPage('manage-announcement', this)">
-                        <div class="nav-bar absolute left-0 top-0 bottom-0 w-1 rounded-r"></div>
                         <i data-lucide="megaphone" class="w-4 h-4 flex-shrink-0"></i>
                         <span class="text-sm font-medium">Manage Announcements</span>
                     </a>
