@@ -162,10 +162,9 @@
         #sidebar {
             transition: transform 0.3s ease;
             position: fixed;
-            top: 64px;
-            /* header height */
+            top: 120px;
             left: 0;
-            bottom: 0;
+            bottom: 40px;
             z-index: 40;
             width: 260px;
             transform: translateX(-100%);
@@ -181,7 +180,8 @@
             inset: 0;
             background: rgba(0, 0, 0, 0.4);
             z-index: 39;
-            top: 64px;
+            top: 120px;
+            bottom: 40px;
         }
 
         #sidebar-overlay.open {
@@ -522,10 +522,6 @@
                     <div id="page-dashboard" class="p-3 sm:p-6">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
-                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -626,10 +622,6 @@
 
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
-                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -695,26 +687,6 @@
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
                                 <span id="booking-breadcrumb-label" class="text-primary-blue font-medium">Booking</span>
-                            </div>
-                        </div>
-
-                        <!-- Guest Mode Read-Only Facility Summary Card -->
-                        <div id="guest-facility-header" class="hidden bg-white border border-gray-100 rounded-xl shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                        class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
-                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                                    </button>
-                                    <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500 mt-2">
-                                    <span id="guest-fac-location" class="flex items-center gap-1"></span>
-                                    <span id="guest-fac-category" class="flex items-center gap-1"></span>
-                                    <span id="guest-fac-capacity" class="flex items-center gap-1"></span>
-                                    <span id="guest-fac-current" class="flex items-center gap-1"></span>
-                                    <span id="guest-fac-status" class="flex items-center gap-1 text-xs font-semibold text-primary-teal"></span>
-                                </div>
                             </div>
                         </div>
 
@@ -839,6 +811,26 @@
 
                         <!-- Weekly Availability Grid Card -->
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-3 sm:p-8">
+                            <!-- Guest Mode Read-Only Facility Header (merged into single container) -->
+                            <div id="guest-facility-header" class="hidden pb-5 mb-5 sm:pb-6 sm:mb-6 border-b border-gray-100">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
+                                            class="dashboard-back-btn inline-flex items-center justify-center w-8 h-8 -ml-1.5 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
+                                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                        </button>
+                                        <h2 id="guest-fac-name" class="text-primary-blue font-bold text-lg sm:text-xl">Facility Availability</h2>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500 mt-2">
+                                        <span id="guest-fac-location" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-category" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-capacity" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-current" class="flex items-center gap-1"></span>
+                                        <span id="guest-fac-status" class="flex items-center gap-1 text-xs font-semibold text-primary-teal"></span>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="flex items-center justify-between mb-3 sm:mb-6 flex-wrap gap-2">
                                 <h3 class="text-primary-blue font-bold text-sm">Weekly Availability</h3>
                                 <div class="flex items-end gap-3">
@@ -1074,10 +1066,6 @@
                     <div id="page-report" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
-                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
@@ -1206,10 +1194,6 @@
                     <div id="page-announcement" class="p-3 sm:p-6 hidden">
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <button type="button" onclick="goBackPage()" aria-label="Go back to previous page" title="Back"
-                                    class="dashboard-back-btn inline-flex items-center justify-center w-7 h-7 text-primary-blue bg-transparent focus:outline-none select-none cursor-pointer flex-shrink-0">
-                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                </button>
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
                                 <span class="cursor-default">Home</span>
                                 <span>/</span>
