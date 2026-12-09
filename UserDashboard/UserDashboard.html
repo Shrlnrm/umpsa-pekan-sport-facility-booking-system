@@ -367,31 +367,28 @@
 
                 <!-- Facility Filter Box -->
                 <div class="p-4 border-t border-gray-100 flex flex-col gap-3.5 pb-6 flex-shrink-0">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <p class="text-[11px] font-bold text-primary-blue uppercase tracking-wider leading-tight">Filter Facilities</p>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Narrow down courts &amp; fields</p>
-                        </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[11px] font-bold text-primary-blue uppercase tracking-wider leading-none">Filter Facilities</p>
                         <button type="button" onclick="resetFacilityFilters()"
-                            class="text-[11px] font-medium text-primary-teal hover:underline">Reset</button>
+                            class="text-[11px] font-medium text-gray-400 hover:text-gray-600 transition-colors leading-none">Reset</button>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Capacity</label>
+                        <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Capacity</label>
                         <div class="grid grid-cols-3 gap-0.5 bg-gray-100 p-0.5 rounded-md" role="radiogroup" aria-label="Facility capacity filter">
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="" checked class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
-                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">All</span>
+                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">All</span>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="no-limit" class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.add('hidden'); document.getElementById('filter-max-capacity').value = '';">
-                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">No Limit</span>
+                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">No Limit</span>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="filter-cap-mode" value="set-limit" class="sr-only peer"
                                     onchange="document.getElementById('filter-cap-limit-wrapper').classList.remove('hidden');">
-                                <span class="block text-center text-[11px] font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">Custom</span>
+                                <span class="block text-center text-xs font-medium py-1.5 rounded text-gray-600 peer-checked:bg-white peer-checked:text-primary-blue peer-checked:shadow-sm transition-all">Custom</span>
                             </label>
                         </div>
                         <div id="filter-cap-limit-wrapper" class="hidden mt-1">
@@ -400,7 +397,7 @@
                         </div>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Status</label>
+                        <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Status</label>
                         <div class="relative">
                             <select id="filter-status"
                                 class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
@@ -414,7 +411,7 @@
                         </div>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] font-bold text-primary-blue uppercase tracking-wide">Category</label>
+                        <label class="text-[11px] font-bold text-primary-blue uppercase tracking-wide">Category</label>
                         <div class="relative">
                             <select id="filter-category"
                                 class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-md px-3 py-2 pr-8 outline-none focus:bg-white focus:border-[#009ca6] focus:ring-1 focus:ring-[#009ca6] transition-all appearance-none cursor-pointer">
@@ -465,23 +462,36 @@
                             </button>
                         </div>
                     </div>
-                    <div id="guest-topbar-controls" class="hidden flex items-center gap-2 flex-shrink-0">
-                        <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-medium">
-                            <i data-lucide="eye" class="w-3 h-3"></i> Guest View
+                    <div id="guest-topbar-controls" class="hidden flex items-center gap-2.5 flex-shrink-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white text-xs font-medium whitespace-nowrap">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Guest View
                         </span>
-                        <a href="../LogInPage/LogInPage.html"
-                            class="px-3 py-1.5 rounded-full bg-white text-primary-blue hover:bg-gray-100 text-xs font-bold transition-colors shadow-sm whitespace-nowrap">
-                            Login
-                        </a>
-                        <a href="../RegisterPage/RegisterPage.html"
-                            class="hidden sm:inline-block px-3 py-1.5 rounded-full border border-white/50 text-white hover:bg-white/15 text-xs font-semibold transition-colors whitespace-nowrap">
-                            Register
-                        </a>
-                        <a href="../index.html" onclick="exitGuestMode()"
-                            class="px-2.5 py-1.5 rounded-md text-white/85 hover:text-white hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap"
-                            title="Back to Landing Page">
-                            Home
-                        </a>
+                        <div class="relative" id="guest-menu-wrapper">
+                            <button type="button" id="guest-menu-btn" onclick="toggleGuestMenu()"
+                                aria-label="Guest options menu" aria-expanded="false" aria-haspopup="true"
+                                class="flex items-center justify-center w-9 h-9 rounded-md text-white hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
+                                <i data-lucide="menu" class="w-5 h-5"></i>
+                            </button>
+                            <div id="guest-menu-dropdown"
+                                class="hidden absolute right-0 top-[calc(100%+8px)] w-44 bg-white rounded-lg shadow-xl border border-gray-100 py-1.5 z-50">
+                                <a href="../LogInPage/LogInPage.html"
+                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue flex items-center gap-2.5 transition-colors">
+                                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                                    Login
+                                </a>
+                                <a href="../RegisterPage/RegisterPage.html"
+                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue flex items-center gap-2.5 transition-colors">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                    Register
+                                </a>
+                                <div class="my-1 border-t border-gray-100"></div>
+                                <a href="../index.html" onclick="exitGuestMode()"
+                                    class="w-full px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-red-600 flex items-center gap-2.5 transition-colors">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    Exit
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -585,6 +595,10 @@
 
                     <!-- ===================== PAGE: SEARCH (Book a Facility) ===================== -->
                     <div id="page-search" class="p-3 sm:p-6 hidden">
+                        <p id="guest-mode-banner" class="hidden text-xs text-gray-500 mb-2 leading-relaxed">
+                            Browsing as Guest (read-only). View facility schedules below or log in with your UMPSA account to book facilities or submit reports.
+                        </p>
+
                         <div class="flex items-center justify-between min-h-[34px] gap-2 mb-5">
                             <div class="flex items-center gap-2 text-xs text-gray-400">
                                 <i data-lucide="home" class="w-3.5 h-3.5"></i>
@@ -592,16 +606,6 @@
                                 <span>/</span>
                                 <span id="search-breadcrumb-label" class="text-primary-blue font-medium">Book Facility</span>
                             </div>
-                        </div>
-
-                        <div id="guest-mode-banner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-primary-blue px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="info" class="w-4 h-4 flex-shrink-0 text-primary-teal"></i>
-                                <span><strong>Browsing as Guest (read-only).</strong> Inspect facility schedules below, or log in with your UMPSA account to book facilities or submit reports.</span>
-                            </div>
-                            <a href="../LogInPage/LogInPage.html" class="self-start sm:self-auto bg-primary-blue hover:bg-blue-900 text-white px-3.5 py-1.5 rounded-md font-semibold text-xs whitespace-nowrap transition-colors">
-                                Login to Book
-                            </a>
                         </div>
 
                         <div class="bg-white border border-gray-100 rounded-xl shadow-sm flex flex-col">
@@ -1319,6 +1323,33 @@
         window.exitGuestMode = function () {
             sessionStorage.removeItem('guest_mode');
         };
+
+        window.toggleGuestMenu = function () {
+            const dropdown = document.getElementById('guest-menu-dropdown');
+            const btn = document.getElementById('guest-menu-btn');
+            if (!dropdown || !btn) return;
+            const willOpen = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden', !willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        };
+
+        window.closeGuestMenu = function () {
+            const dropdown = document.getElementById('guest-menu-dropdown');
+            const btn = document.getElementById('guest-menu-btn');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        };
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('guest-menu-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeGuestMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeGuestMenu();
+        });
 
         function setupGuestModeUI() {
             document.title = 'UMPSA Pekan Facilities (Guest)';
