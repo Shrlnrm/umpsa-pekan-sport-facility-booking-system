@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS public."Booking" (
     status             VARCHAR(20) NOT NULL DEFAULT 'Confirmed',
     invoice_number     TEXT,
     cancel_reason      TEXT,
+    cancelled_at       TIMESTAMPTZ,
     created_at         TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -102,18 +103,22 @@ CREATE TABLE IF NOT EXISTS public."PushSubscriptions" (
 -- ─── 2. Performance Indexes ────────────────────────────────────────────────
 
 CREATE INDEX IF NOT EXISTS idx_booking_facility_date ON public."Booking" (facility_id, date);
+CREATE INDEX IF NOT EXISTS idx_booking_facility_status_dates ON public."Booking" (facility_id, status, date, end_date);
 CREATE INDEX IF NOT EXISTS idx_booking_user_id       ON public."Booking" (user_id);
 CREATE INDEX IF NOT EXISTS idx_booking_invoice       ON public."Booking" (invoice_number);
+CREATE INDEX IF NOT EXISTS idx_user_email_lower      ON public."User" (LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_admin_email_lower     ON public."Admin" (LOWER(email));
 CREATE INDEX IF NOT EXISTS idx_closure_facility_date ON public."Facility_Closure" (facility_id, date);
 CREATE INDEX IF NOT EXISTS idx_report_facility_id    ON public."Report" (facility_id);
 CREATE INDEX IF NOT EXISTS idx_report_status         ON public."Report" (status);
 CREATE INDEX IF NOT EXISTS idx_push_user_id          ON public."PushSubscriptions" (user_id);
 CREATE INDEX IF NOT EXISTS idx_push_admin_id         ON public."PushSubscriptions" (admin_id);
 
--- ─── 3. Neon Data API (PostgREST) Least-Privilege Role Permissions ─────────
--- Neon Data API routes browser requests with anonymous JWTs to `anonymous`.
--- Grant only the exact operations each table needs (no rogue admin creation
--- or deletion of Admin/User/Booking/Report rows from the browser).
+-- ─── 3. Neon Data API (PostgREST) Zero-Trust Role Permissions ────────────────
+-- All sensitive reads/writes and mutations go through the authenticated
+-- Neon Function API (`neon-functions/api/index.mjs`) using `DATABASE_URL`
+-- (`neondb_owner`). Browser anonymous tokens have ZERO access to Admin, User,
+-- Booking, Report, PushSubscriptions, or any write/sequence operations.
 
 DO $$
 BEGIN
@@ -127,16 +132,8 @@ END
 $$;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anonymous, authenticated;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anonymous, authenticated;
 GRANT USAGE ON SCHEMA public TO anonymous, authenticated;
 
--- Admin: read + password/reset token updates only (no INSERT or DELETE)
-GRANT SELECT ON public."Admin" TO anonymous, authenticated;
-GRANT UPDATE (password, reset_token, reset_token_expires) ON public."Admin" TO anonymous, authenticated;
-
--- User, Booking, Report: no DELETE from browser
-GRANT SELECT, INSERT, UPDATE ON public."User", public."Booking", public."Report" TO anonymous, authenticated;
-
--- Facility, Announcement, Facility_Closure, PushSubscriptions, Schedule: full CRUD
-GRANT SELECT, INSERT, UPDATE, DELETE ON public."Facility", public."Announcement", public."Facility_Closure", public."PushSubscriptions", public."Schedule" TO anonymous, authenticated;
-
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anonymous, authenticated;
+-- Strictly read-only public catalog tables only (zero PII, zero writes)
+GRANT SELECT ON public."Facility", public."Announcement", public."Facility_Closure", public."Schedule" TO anonymous, authenticated;

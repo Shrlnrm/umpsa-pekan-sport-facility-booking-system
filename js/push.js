@@ -12,9 +12,22 @@ function urlBase64ToUint8Array(base64String) {
 
 const VAPID_PUBLIC_KEY = 'BEEA2jeLRxTeqYKm8n4Jms7mBKIXM7swa4AVhf4gkvDveELjZERevipvBZ02MSj_fontafFL-Zhl2m7mZu--Dw4';
 
+function notifyPushMessage(msg, type = 'info') {
+  if (typeof showToast === 'function') {
+    showToast(msg, type);
+  } else {
+    alert(msg);
+  }
+}
+
 async function togglePushNotifications() {
+  if (!getAuthToken() || sessionStorage.getItem('guest_mode') === '1') {
+    notifyPushMessage('Please log in to enable notifications.', 'warning');
+    return;
+  }
+
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    alert('Push notifications are not supported by this browser.');
+    notifyPushMessage('Push notifications are not supported by this browser.', 'warning');
     return;
   }
 
@@ -23,55 +36,36 @@ async function togglePushNotifications() {
     const subscription = await registration.pushManager.getSubscription();
 
     if (subscription) {
-      // UNSUBSCRIBE
+      const endpoint = subscription.endpoint;
       await subscription.unsubscribe();
-      
-      // Delete from DB
-      await db.from('PushSubscriptions')
-        .delete()
-        .contains('subscription', { endpoint: subscription.endpoint });
+      await api.post('/api/push/unsubscribe', { endpoint });
 
-      alert('Notifications disabled successfully.');
+      notifyPushMessage('Notifications disabled successfully.', 'info');
       updatePushButtonUI(false);
-
     } else {
-      // SUBSCRIBE
       const publicVapidKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
       const newSubscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: publicVapidKey
+        applicationServerKey: publicVapidKey,
       });
 
-      // Determine who is logged in
-      const uId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
-      const aId = localStorage.getItem('admin_id') || sessionStorage.getItem('admin_id');
+      await api.post('/api/push/subscribe', {
+        subscription: newSubscription.toJSON(),
+      });
 
-      if (!uId && !aId) {
-        console.warn("User not logged in, cannot save push subscription.");
-        return;
-      }
-
-      // Save to database
-      await db.from('PushSubscriptions').insert([{
-        user_id: uId || null,
-        admin_id: (!uId && aId) ? aId : null,
-        subscription: newSubscription
-      }]);
-
-      alert('Notifications enabled successfully!');
+      notifyPushMessage('Notifications enabled successfully!', 'success');
       updatePushButtonUI(true);
     }
   } catch (error) {
     console.error('Error toggling push:', error);
-    alert('Failed to update notifications. Please ensure you clicked Allow when prompted by your browser.');
+    notifyPushMessage('Failed to update notifications. Please ensure you clicked Allow when prompted by your browser.', 'error');
   }
 }
 
-// Update the UI button based on subscription state
 function updatePushButtonUI(isSubscribed) {
   const btn = document.getElementById('enablePushBtn');
   if (!btn) return;
-  
+
   if (isSubscribed) {
     btn.innerHTML = '<i data-lucide="bell-off" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Disable Notifications</span>';
     btn.className = 'text-[11px] sm:text-xs bg-red-500 text-white px-3 py-1.5 rounded-full hover:bg-red-600 transition-colors font-medium shadow-sm flex items-center gap-1.5';
@@ -79,26 +73,30 @@ function updatePushButtonUI(isSubscribed) {
     btn.innerHTML = '<i data-lucide="bell" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Enable Notifications</span>';
     btn.className = 'text-[11px] sm:text-xs bg-primary-teal text-white px-3 py-1.5 rounded-full hover:bg-primary-teal-hover transition-colors font-medium shadow-sm flex items-center gap-1.5';
   }
-  
-  // Re-initialize lucide icons inside the button
+
   if (window.lucide) {
     window.lucide.createIcons({ root: btn });
   }
 }
 
-// Automatically check if already subscribed to set initial button state
 async function checkPushSubscription() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+  if (!getAuthToken() || sessionStorage.getItem('guest_mode') === '1') {
     const btn = document.getElementById('enablePushBtn');
-    if (btn) btn.style.display = 'none'; // Hide if not supported
+    if (btn) btn.style.display = 'none';
     return;
   }
-  
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    const btn = document.getElementById('enablePushBtn');
+    if (btn) btn.style.display = 'none';
+    return;
+  }
+
   try {
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription();
     updatePushButtonUI(!!subscription);
-  } catch(e) {}
+  } catch (e) {}
 }
 
 document.addEventListener('DOMContentLoaded', checkPushSubscription);
