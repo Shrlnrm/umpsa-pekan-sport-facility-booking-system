@@ -1,4 +1,4 @@
-const CACHE_NAME = 'umpsa-sport-v11';
+const CACHE_NAME = 'umpsa-sport-v12';
 
 // Core assets to cache on install (app shell)
 const STATIC_ASSETS = [
