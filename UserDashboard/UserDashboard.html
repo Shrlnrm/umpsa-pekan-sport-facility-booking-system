@@ -90,12 +90,12 @@
 
         .nav-link:hover:not(.active) {
             color: #183e87;
-            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.12) 45%, #ffffff 85%);
+            background: linear-gradient(90deg, rgba(24, 62, 135, 0.12) 0%, rgba(0, 156, 166, 0.12) 32%, rgba(0, 156, 166, 0.05) 60%, #ffffff 90%);
         }
 
         .nav-link.active {
             color: #ffffff;
-            background: linear-gradient(90deg, #183e87 0%, #009ca6 45%, #ffffff 85%);
+            background: linear-gradient(90deg, #183e87 0%, #009ca6 32%, rgba(0, 156, 166, 0.55) 54%, rgba(0, 156, 166, 0.18) 72%, #ffffff 90%);
         }
 
         .nav-link:hover:not(.active) i,
@@ -429,7 +429,7 @@
                     </div>
                     <button type="button"
                         onclick="showPage('search', document.querySelector('[data-nav=search]')); applyFilters();"
-                        class="w-full bg-primary-blue hover:bg-blue-900 text-white font-semibold text-xs py-1.5 rounded-md transition-colors">
+                        class="w-full bg-[#183e87] hover:bg-blue-900 text-white px-6 sm:px-8 py-2.5 rounded font-bold text-[12px] sm:text-[13px] transition-all shadow-sm whitespace-nowrap">
                         Apply Filters
                     </button>
                 </div>
