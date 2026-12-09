@@ -1435,7 +1435,6 @@
             document.getElementById('user-email-display').textContent = currentUser.email;
             document.getElementById('user-avatar-badge').textContent = currentUser.email.charAt(0).toUpperCase();
         }
-        updateBackButtons();
 
 
         // ---- App Shell: show/hide pages ----
@@ -3314,6 +3313,7 @@
 
         // Init loads
         initFullWidthDatepickers();
+        updateBackButtons();
         if (isGuestMode) {
             showPage('search');
             fetchFacilities();
