@@ -1,5 +1,13 @@
 # UMPSA Pekan Sport Facility Booking System
 
+![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red)
+![HTML5](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white)
+![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Neon Serverless](https://img.shields.io/badge/Neon-Serverless-008556?logo=neon&logoColor=white)
+![PWA Installable](https://img.shields.io/badge/PWA-Installable-5A0FC8?logo=pwa&logoColor=white)
+
 > **Notice:** This is a Final Year Project (FYP) and **not** an official UMPSA website. This repository is **not open source**. All rights are reserved, and you may not copy, modify, or redistribute this code without permission.
 
 A web app for booking sport facilities at Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA) Pekan campus. Students and staff can check available slots and book courts, while admins can manage facilities, bookings, announcements, and maintenance reports.
