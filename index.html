@@ -233,16 +233,10 @@
                         </div>
                         <div class="p-5 flex items-center justify-between gap-3">
                             <h3 class="font-bold text-primary-blue text-[17px] sm:text-[18px] truncate">${facName}</h3>
-                            <div class="flex items-center gap-2 flex-shrink-0">
-                                <a href="UserDashboard/UserDashboard.html?guest=1&facility=${f.facility_id}"
-                                    class="border border-gray-200 hover:border-primary-teal text-primary-blue hover:text-primary-teal px-3 py-2 rounded-md font-semibold text-[10px] sm:text-xs transition-colors whitespace-nowrap">
-                                    Availability
-                                </a>
-                                <a href="LogInPage/LogInPage.html?redirect_facility=${f.facility_id}"
-                                    class="bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase whitespace-nowrap shadow-sm">
-                                    Book Now
-                                </a>
-                            </div>
+                            <a href="LogInPage/LogInPage.html?redirect_facility=${f.facility_id}"
+                                class="flex-shrink-0 bg-primary-blue hover:bg-blue-900 text-white px-4 py-2 rounded-md font-bold text-[10px] sm:text-xs transition-colors uppercase whitespace-nowrap shadow-sm">
+                                Book Now
+                            </a>
                         </div>
                     </div>`;
                 }).join('');
